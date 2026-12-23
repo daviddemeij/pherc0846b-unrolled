@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHerc. 0846B unrolled — CORE_360</title>
+<meta name="description" content="PHerc. 0846B virtually unrolled from its 9.362 µm CT scan: 16 consecutive windings, 2.10 m of papyrus, with Reader V5 ink and optional traced letter overlays.">
+<meta property="og:title" content="PHerc. 0846B unrolled — 16 windings (2.10 m)">
+<meta property="og:description" content="Zoom into 28.1 µm/px papyrus fibers, toggle Reader V5 ink and traced Greek letter overlays, and click anywhere for exact scan coordinates.">
+<meta property="og:image" content="https://daviddemeij.github.io/pherc0846b-unrolled/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://daviddemeij.github.io/pherc0846b-unrolled/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23c9b48a' stroke-width='5'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23c9b48a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>PHerc. 0846B</h1>
+  <p id="sub">CORE_360 unrolled &middot; full-res Deep Zoom</p>
+  <form id="tools" autocomplete="off">
+    <label title="How strongly the ink map is laid over the papyrus">Ink <input id="ink" type="range" min="0" max="100" value="85"></label>
+    <label><input id="scan" type="checkbox" checked> Papyrus</label>
+    <label title="Show unedited raw white-on-black Reader V5 probability map"><input id="raw" type="checkbox"> Raw</label>
+    <label title="Toggle hand-traced letters and label boxes (Page 1 &amp; Page 2)"><input id="labels" type="checkbox"> Labels</label>
+    <span id="jumps">
+      <button type="button" id="jmp-p1" title="Jump to Page 1 (b03, w=-15)">P1</button>
+      <button type="button" id="jmp-p2" title="Jump to Page 2 (g161, w=-8)">P2</button>
+    </span>
+    <label><span class="wide">Go to</span><input id="goto" type="text" placeholder="w=-15, or z y x" size="13" enterkeyhint="go"></label>
+    <span id="step"><button type="button" id="prev" title="One winding further in (left arrow)">&larr;</button><button type="button" id="next" title="One winding further out (right arrow)">&rarr;</button></span>
+    <button type="button" id="about-open">About</button>
+  </form>
+</header>
+<div id="view"></div>
+<canvas id="ov"></canvas>
+<div id="legend" hidden></div>
+<div id="ruler"><i></i><span></span></div>
+<div id="card" hidden></div>
+<div id="note" role="status"></div>
+<div id="where"></div>
+<div id="strip"></div>
+<section id="about" hidden>
+  <div>
+    <button id="about-close" type="button" aria-label="Close">Close</button>
+    <h2>What you see</h2>
+    <p id="about-stats">PHerc. 0846B is a carbonised papyrus scroll from Herculaneum scanned at 9.362 &micro;m. This Deep Zoom strip shows 16 consecutive full-360&deg; windings extracted from pure-CT WSM v3 (CORE_360, overlap 76) and rotated 180&deg; upright so Greek text reads left-to-right.</p>
+    <p>Inner winding <code>w=-4</code> starts on the left and outer winding <code>w=-19</code> ends on the right. Every tile is full saved resolution (<code>28.1 &micro;m/px</code>, 3 vx/px). Dark carbon letters are unedited Reader V5 output (native <code>1.0 vx/px</code>, <code>view=0.75</code>) multiplied over gently contrast-enhanced CT fibers. Toggle <b>Papyrus</b> off for crisp black-on-white ink, check <b>Raw</b> for unedited white-on-black probability values, or check <b>Labels</b> to overlay traced Greek letters and boxes on Page 1 (<code>w=-15</code>) and Page 2 (<code>w=-8</code>).</p>
+    <h2>Using it</h2>
+    <p>Scroll or pinch to zoom deeply down to individual papyrus fibers, drag to pan, double-click to zoom in, arrow keys to step winding-by-winding. Click the bottom minimap to jump anywhere. Click anywhere on the papyrus for exact <code>9.362 &micro;m</code> scan coordinates <code>(z y x)</code> and a permalink to that exact view. Type a winding (<code>-15</code> or <code>w=-8</code>) or scan coordinate (<code>z y x</code>) in <b>Go to</b>.</p>
+    <h2>How far to trust it</h2>
+    <p>Geometry is 100% pure-CT (ink never shifted or selected surfaces). On the sharp 180&deg; hairpin bends of the flattened oval scroll, radial ray-casting (<code>r(z,&theta;)</code>) slices obliquely across layers and stretches the fibers. Rectangular black cutouts are local WSM v3 tile phase splits (12.1%), and the wide vertical black band on each turn is a real edge crack.</p>
+    <p class="small">PHerc. 0846B First Letters prize was previously awarded to Brian Koenders (Page 1, <code>w=-15</code>); select adjacent letters verified by Vincent Lemonnier. Scan: Vesuvius Challenge &amp; EduceLab. Field: WSM v3. Ink model: Reader V5 (DomRusso2/reader-v5). Zoom: OpenSeadragon.</p>
+  </div>
+</section>
+<script src="openseadragon.min.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>
