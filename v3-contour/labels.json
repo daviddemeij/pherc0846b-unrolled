@@ -1,0 +1,221 @@
+{
+  "schema": "pherc0846b_v3_contour_labels_v1",
+  "z_filter_range": [
+    5004.0,
+    5496.0
+  ],
+  "max_dist_vx": 10.0,
+  "separation_note": "Human verified 3D letters/page traces are strictly separated from AI dual-ink candidate regions.",
+  "human_letters": [
+    {
+      "id": "gold_38d1061f9aa73037",
+      "page": "P2_g161",
+      "letter": "delta",
+      "glyph": "\u03b4",
+      "status": "clear",
+      "dist_vx": 1.01,
+      "x": 8698.7,
+      "y": 143.7,
+      "zyx": [
+        5063.2,
+        3741.6,
+        2889.4
+      ],
+      "source": "human_verified_3d"
+    },
+    {
+      "id": "gold_4e6a1640b1bebf11",
+      "page": "P2_g161",
+      "letter": "eta",
+      "glyph": "\u03b7",
+      "status": "possible",
+      "dist_vx": 3.39,
+      "x": 8838.7,
+      "y": 131.6,
+      "zyx": [
+        5097.2,
+        3779.2,
+        3305.4
+      ],
+      "source": "human_verified_3d"
+    },
+    {
+      "id": "gold_be099648d0fb672b",
+      "page": "P2_g161",
+      "letter": "tau",
+      "glyph": "\u03c4",
+      "status": "possible",
+      "dist_vx": 4.23,
+      "x": 8958.7,
+      "y": 159.9,
+      "zyx": [
+        5012.1,
+        3701.8,
+        3652.7
+      ],
+      "source": "human_verified_3d"
+    },
+    {
+      "id": "gold_1d834ceb1b85b492",
+      "page": "P2_g161",
+      "letter": "iota",
+      "glyph": "\u03b9",
+      "status": "clear",
+      "dist_vx": 2.78,
+      "x": 9054.8,
+      "y": 159.9,
+      "zyx": [
+        5016.6,
+        3563.9,
+        3901.3
+      ],
+      "source": "human_verified_3d"
+    }
+  ],
+  "human_page_spans": [
+    {
+      "id": "P1_b03_span_0",
+      "page": "P1_b03",
+      "label": "P1_b03",
+      "desc": "Page 1 (b03) verified surface span",
+      "color": "#22c57a",
+      "n_pts": 82,
+      "med_dist_vx": 4.66,
+      "x0": 16175,
+      "x1": 17499,
+      "y0": 6,
+      "y1": 164,
+      "source": "human_page_trace_le10vx"
+    },
+    {
+      "id": "P2_g161_span_0",
+      "page": "P2_g161",
+      "label": "P2_g161",
+      "desc": "Page 2 (g161) verified surface span",
+      "color": "#e879f9",
+      "n_pts": 105,
+      "med_dist_vx": 4.94,
+      "x0": 8475,
+      "x1": 9527,
+      "y0": 2,
+      "y1": 164,
+      "source": "human_page_trace_le10vx"
+    },
+    {
+      "id": "P2_g161_span_1",
+      "page": "P2_g161",
+      "label": "P2_g161 (cont.)",
+      "desc": "Page 2 (g161) verified surface span",
+      "color": "#e879f9",
+      "n_pts": 7,
+      "med_dist_vx": 3.71,
+      "x0": 10587,
+      "x1": 10635,
+      "y0": 38,
+      "y1": 136,
+      "source": "human_page_trace_le10vx"
+    }
+  ],
+  "ai_candidates": [
+    {
+      "rank": 1,
+      "tag": "P1_b03 (known text, TTA passes=4)",
+      "kind": "known_text_tta",
+      "x0": 16690,
+      "x1": 17050,
+      "xc": 16870,
+      "score": 0.6809,
+      "note": "Known verified text region (TTA passes=4)"
+    },
+    {
+      "rank": 2,
+      "tag": "P2_g161 L3 (delta/eta/tau/iota, TTA)",
+      "kind": "known_text_tta",
+      "x0": 8558,
+      "x1": 8918,
+      "xc": 8738,
+      "score": 0.6301,
+      "note": "Known verified text region (TTA passes=4)"
+    },
+    {
+      "rank": 3,
+      "tag": "UNREAD #1",
+      "kind": "ai_unread_candidate",
+      "x0": 288,
+      "x1": 648,
+      "xc": 468,
+      "score": 0.6442,
+      "note": "AI dual-ink candidate region \u2014 NOT a confirmed human reading"
+    },
+    {
+      "rank": 4,
+      "tag": "UNREAD #2",
+      "kind": "ai_unread_candidate",
+      "x0": 7008,
+      "x1": 7368,
+      "xc": 7188,
+      "score": 0.6203,
+      "note": "AI dual-ink candidate region \u2014 NOT a confirmed human reading"
+    },
+    {
+      "rank": 5,
+      "tag": "UNREAD #3",
+      "kind": "ai_unread_candidate",
+      "x0": 17184,
+      "x1": 17544,
+      "xc": 17364,
+      "score": 0.606,
+      "note": "AI dual-ink candidate region \u2014 NOT a confirmed human reading"
+    },
+    {
+      "rank": 6,
+      "tag": "UNREAD #4",
+      "kind": "ai_unread_candidate",
+      "x0": 13344,
+      "x1": 13704,
+      "xc": 13524,
+      "score": 0.5942,
+      "note": "AI dual-ink candidate region \u2014 NOT a confirmed human reading"
+    },
+    {
+      "rank": 7,
+      "tag": "UNREAD #5",
+      "kind": "ai_unread_candidate",
+      "x0": 22752,
+      "x1": 23112,
+      "xc": 22932,
+      "score": 0.5867,
+      "note": "AI dual-ink candidate region \u2014 NOT a confirmed human reading"
+    },
+    {
+      "rank": 8,
+      "tag": "UNREAD #6",
+      "kind": "ai_unread_candidate",
+      "x0": 8928,
+      "x1": 9288,
+      "xc": 9108,
+      "score": 0.5797,
+      "note": "AI dual-ink candidate region \u2014 NOT a confirmed human reading"
+    },
+    {
+      "rank": 9,
+      "tag": "UNREAD #7",
+      "kind": "ai_unread_candidate",
+      "x0": 8160,
+      "x1": 8520,
+      "xc": 8340,
+      "score": 0.5698,
+      "note": "AI dual-ink candidate region \u2014 NOT a confirmed human reading"
+    },
+    {
+      "rank": 10,
+      "tag": "UNREAD #8",
+      "kind": "ai_unread_candidate",
+      "x0": 10368,
+      "x1": 10728,
+      "xc": 10548,
+      "score": 0.5426,
+      "note": "AI dual-ink candidate region \u2014 NOT a confirmed human reading"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHerc. 0846B — v3-contour (27 packed intact 360° hero wraps)</title>
+<meta name="description" content="PHerc. 0846B v3-contour Deep Zoom viewer: 27 packed intact 360° hero wraps (24.28 cm², z=[5004..5496], 28.1 µm/px upright) with pure-CT geometry and dual ink (Reader V5 + Studio parent).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23c9b48a' stroke-width='5'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2359d4ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="mode-papyrus">
+<header id="topbar">
+  <div class="brand">
+    <h1>PHerc. 0846B <span class="badge">v3-contour</span></h1>
+    <p id="sub">27 packed intact 360&deg; hero wraps &middot; 24.28 cm&sup2; &middot; z=[5004..5496] &middot; 28.1 &micro;m/px</p>
+  </div>
+  <div class="header-actions">
+    <span class="scope-pill" title="27 separate packed intact wraps with bowtie pinch boundaries — NOT a single welded 360° strip">27 packed wraps &middot; pure CT</span>
+    <button type="button" id="qa-open" class="accent-btn">Mesh QA</button>
+    <a class="switch-btn" href="../" title="Return to CORE_360 16-winding viewer (3.4 cm tall)">&larr; CORE_360 (3.4 cm)</a>
+  </div>
+</header>
+
+<nav id="toolbar" aria-label="Viewer controls and bookmarks">
+  <div class="tool-group">
+    <div id="layer-seg" class="seg" role="group" aria-label="Image layer">
+      <button type="button" data-mode="papyrus" class="active" title="Warm aged papyrus rendered from real L0 CT with adjustable carbon ink preview">Papyrus</button>
+      <button type="button" data-mode="ct" title="Unedited grayscale real L0 CT fibers">CT</button>
+      <button type="button" data-mode="rv5" title="Linear 0–255 Reader V5 probability map (f0b95b10be83, reverse=True)">RV5</button>
+      <button type="button" data-mode="studio" title="Linear 0–255 Studio parent probability map (ec1f239a9764, stride=64 Hann)">Studio</button>
+      <button type="button" data-mode="paired" title="Paired dual-ink overlay: Reader V5 (cyan) + Studio parent (gold) over real L0 CT">Paired</button>
+    </div>
+    <label class="ctrl-inline" id="ink-wrap" title="Adjust ink overlay strength over Papyrus or CT">
+      Ink <input id="ink" type="range" min="0" max="100" value="85">
+      <span id="ink-val">85%</span>
+    </label>
+    <label class="ctrl-inline" title="Show unedited raw linear 0–255 white-on-black model output (no tint)">
+      <input id="raw-linear" type="checkbox"> Raw linear
+    </label>
+    <label class="ctrl-inline" title="Toggle verified human 3D labels (separated from AI candidate markers)">
+      <input id="labels" type="checkbox" checked> Labels
+    </label>
+  </div>
+
+  <div class="jump-group" role="group" aria-label="Jump bookmarks">
+    <button type="button" data-jump="overview" title="Fit entire 23,958 px packed strip">Overview</button>
+    <button type="button" data-jump="p1" class="gold" title="Known verified Page 1 (b03), TTA passes=4">P1_b03</button>
+    <button type="button" data-jump="p2" class="gold" title="Known verified Page 2 (g161, L3: δ η τ ι), TTA passes=4">P2_g161</button>
+    <button type="button" data-jump="u2" class="cand" title="AI dual-ink candidate #2 (unverified — pending human reading)">Unread #2 (ΟΤΙ?)</button>
+    <button type="button" data-jump="u3" class="cand" title="AI dual-ink candidate #3 (unverified — pending human reading)">Unread #3</button>
+    <button type="button" data-jump="u4" class="cand" title="AI dual-ink candidate #4 (unverified — TTA passes=4, pending human reading)">Unread #4</button>
+    <button type="button" data-jump="hairpins" class="hp" title="Cycle through sharpest pure-CT hairpin bends">Hairpins</button>
+  </div>
+</nav>
+
+<main id="stage">
+  <div id="view"></div>
+  <canvas id="ov"></canvas>
+  <div id="mode-badge"></div>
+  <div id="legend">
+    <span><i style="background:#22c57a"></i>Human verified clear / P1</span>
+    <span><i style="background:#f59e0b"></i>Human possible</span>
+    <span><i style="background:#e879f9"></i>P2 span</span>
+    <span><i style="border:1.5px dashed #59d4ff;background:transparent"></i>AI candidate (unread)</span>
+    <span class="leg-sep">|</span>
+    <span><i style="background:#59d4ff"></i>RV5</span>
+    <span><i style="background:#ffd466"></i>Studio</span>
+  </div>
+  <div id="ruler"><i></i><span></span></div>
+  <div id="where"></div>
+  <div id="card" hidden></div>
+  <div id="note" role="status"></div>
+</main>
+
+<section id="minimap-wrap" aria-label="Full 27-wrap panorama navigator">
+  <div class="mm-head">
+    <span>Full strip navigator &mdash; <b>27 packed intact 360&deg; wraps</b> (<code>23,958 &times; 166 px</code>, <code>67.3 cm</code> packed, upright 180&deg;)</span>
+    <span class="mm-right">Click or drag anywhere to jump &middot; <span class="mm-chip p1">P1</span> <span class="mm-chip p2">P2</span> <span class="mm-chip ai">AI</span> <span class="mm-chip hp">HP</span></span>
+  </div>
+  <div id="minimap">
+    <img id="mm-img-top" src="qa/minimap_papyrus.jpg" alt="Full 27-wrap papyrus minimap" draggable="false">
+    <img id="mm-img-bot" src="qa/minimap_paired.jpg" alt="Full 27-wrap dual-ink paired minimap" draggable="false">
+    <canvas id="mm-ov"></canvas>
+    <div id="mm-vp"></div>
+  </div>
+</section>
+
+<section id="qa-modal" hidden role="dialog" aria-modal="true" aria-labelledby="qa-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h2 id="qa-title">v3-contour Mesh QA &amp; Pure-CT Provenance</h2>
+        <p class="modal-sub">PHerc. 0846B &middot; 27 packed intact 360&deg; hero wraps &middot; 24.28 cm&sup2; &middot; z=[5004..5496] &middot; $0 local M5 MPS dual ink</p>
+      </div>
+      <button type="button" id="qa-close" aria-label="Close Mesh QA">Close</button>
+    </div>
+
+    <div class="callout warn">
+      <b>Honest geometry scope:</b> This viewer displays <b>27 separate packed intact 360&deg; contour hero wraps</b> (<code>24.28 cm&sup2;</code>, <code>23,958 &times; 166 px @ 28.1 &micro;m/px</code>, rotated 180&deg; upright). Visible bowtie pinch boundaries mark transitions between separate packed wraps &mdash; it is <b>not</b> a single welded 360&deg; strip. Minor 1&ndash;2 px horizontal edge-cutout mask lines occur near top/bottom borders of crops #7&ndash;#9 without cutting central letter bands.
+    </div>
+
+    <div class="callout info">
+      <b>Strict human vs. AI separation:</b> Human verified 3D letters (<code>&delta; &eta; &tau; &iota;</code> on <code>P2_g161</code>, all &le; 4.23 vx) and page spans (<code>P1_b03</code>, <code>P2_g161</code>) are plotted strictly separately from AI dual-ink candidate regions (<code>UNREAD #1&ndash;#8</code>). AI ink activations <b>never</b> count as human readings or toward any prize bar.
+    </div>
+
+    <h3>1. Provenance &amp; Quantitative Verification</h3>
+    <div class="stats-grid" id="qa-stats"></div>
+
+    <h3>2. CT Cross-Sections (<code>z=5050..5490</code>) &mdash; 27 unbroken hero ribbons</h3>
+    <p class="modal-note">Click any plate to inspect full size. Pure-CT field (<code>villa@4aedfb25</code>, <code>merge_workers=1</code>, <code>ov=56 trim=10</code>, <code>max_snap_vx=0.0</code>); green dots = P1_b03, magenta dots = P2_g161.</p>
+    <div class="xsec-grid">
+      <figure data-lightbox="qa/contour_xsec_z5050.jpg" data-cap="z=5050 CT cross-section — 27 tracked ribbons, zero tangles">
+        <img src="qa/contour_xsec_z5050.jpg" alt="CT cross-section z=5050" loading="lazy">
+        <figcaption>z = 5050</figcaption>
+      </figure>
+      <figure data-lightbox="qa/contour_xsec_z5200.jpg" data-cap="z=5200 CT cross-section — 27 tracked ribbons, zero tangles">
+        <img src="qa/contour_xsec_z5200.jpg" alt="CT cross-section z=5200" loading="lazy">
+        <figcaption>z = 5200</figcaption>
+      </figure>
+      <figure data-lightbox="qa/contour_xsec_z5350.jpg" data-cap="z=5350 CT cross-section — 27 tracked ribbons, zero tangles">
+        <img src="qa/contour_xsec_z5350.jpg" alt="CT cross-section z=5350" loading="lazy">
+        <figcaption>z = 5350</figcaption>
+      </figure>
+      <figure data-lightbox="qa/contour_xsec_z5490.jpg" data-cap="z=5490 CT cross-section — 27 tracked ribbons, zero tangles">
+        <img src="qa/contour_xsec_z5490.jpg" alt="CT cross-section z=5490" loading="lazy">
+        <figcaption>z = 5490</figcaption>
+      </figure>
+    </div>
+
+    <h3>3. Top 10 Upright 1:1 Ink Crops (<code>28.1 &micro;m/px</code>)</h3>
+    <p class="modal-note">Cols: Flattened CT | Reader V5 (<code>reverse=True</code>) | Studio (<code>stride=64</code> Hann) | Paired (RV5 cyan + Studio gold). #1&ndash;#2 are known text with TTA; #3&ndash;#10 are AI unread candidates pending human reading.</p>
+    <figure class="full-plate" data-lightbox="qa/hero_full_TOP10_CROPS.jpg" data-cap="hero_full_TOP10_CROPS.jpg — 1:1 upright dual-ink verification crops">
+      <img src="qa/hero_full_TOP10_CROPS.jpg" alt="Top 10 upright dual-ink crops" loading="lazy">
+    </figure>
+
+    <h3>4. Full 24.28 cm&sup2; Four-Band Panorama</h3>
+    <figure class="full-plate" data-lightbox="qa/hero_full_PANORAMA.jpg" data-cap="hero_full_PANORAMA.jpg — Full 27 packed wraps (CT | RV5 | Studio | Paired)">
+      <img src="qa/hero_full_PANORAMA.jpg" alt="Full 24.28 cm² four-band panorama" loading="lazy">
+    </figure>
+
+    <h3>5. R2 Archive &amp; Chunk Seam Continuity</h3>
+    <div id="qa-r2" class="r2-box"></div>
+    <p class="modal-foot">Scan: Vesuvius Challenge &amp; EduceLab (9.362 &micro;m). Field: <code>villa@4aedfb25</code>. Models: Reader V5 (<code>f0b95b10be83</code>) &amp; Studio parent (<code>ec1f239a9764</code>). Viewer: OpenSeadragon 5.0.1. Deep Zoom tiles generated at 512 px, JPEG q92.</p>
+  </div>
+</section>
+
+<div id="lightbox" hidden>
+  <button type="button" id="lb-close">Close</button>
+  <img id="lb-img" src="" alt="">
+  <p id="lb-cap"></p>
+</div>
+
+<script src="../openseadragon.min.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>

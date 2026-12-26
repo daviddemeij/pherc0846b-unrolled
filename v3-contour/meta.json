@@ -1,0 +1,522 @@
+{
+  "schema": "pherc0846b_v3_contour_meta_v1",
+  "title": "PHerc. 0846B \u2014 v3-contour",
+  "subtitle": "27 packed intact 360\u00b0 hero wraps \u00b7 24.28 cm\u00b2 \u00b7 dual-ink Deep Zoom",
+  "honest_scope_note": "27 separate packed intact 360\u00b0 contour hero wraps (24.28 cm\u00b2, z=[5004..5496], 23,958 \u00d7 166 px @ 28.1 \u00b5m/px, 180\u00b0 upright). Visible bowtie pinch boundaries mark transitions between separate packed wraps \u2014 this is NOT a single welded 360\u00b0 strip.",
+  "width": 23958,
+  "height": 166,
+  "tile_size": 512,
+  "coord_rows": 41,
+  "coord_cols": 5989,
+  "um_per_px": 28.086,
+  "volume_um": 9.362,
+  "area_cm2": 24.28,
+  "length_cm": 67.3,
+  "height_cm": 0.47,
+  "wraps": 27,
+  "z_range": [
+    5004.0,
+    5496.0
+  ],
+  "upright_rotated_180": true,
+  "valid_fill_pct": 77.39,
+  "dzi_layers": [
+    {
+      "name": "papyrus",
+      "width": 23958,
+      "height": 166,
+      "max_level": 15,
+      "tiles": 104,
+      "bytes": 3248328
+    },
+    {
+      "name": "ct",
+      "width": 23958,
+      "height": 166,
+      "max_level": 15,
+      "tiles": 104,
+      "bytes": 2207365
+    },
+    {
+      "name": "rv5",
+      "width": 23958,
+      "height": 166,
+      "max_level": 15,
+      "tiles": 104,
+      "bytes": 725646
+    },
+    {
+      "name": "studio",
+      "width": 23958,
+      "height": 166,
+      "max_level": 15,
+      "tiles": 104,
+      "bytes": 760022
+    },
+    {
+      "name": "paired",
+      "width": 23958,
+      "height": 166,
+      "max_level": 15,
+      "tiles": 104,
+      "bytes": 2228219
+    },
+    {
+      "name": "carbon",
+      "width": 23958,
+      "height": 166,
+      "max_level": 15,
+      "tiles": 104,
+      "bytes": 532288
+    }
+  ],
+  "qa_plates": [
+    {
+      "name": "contour_xsec_z5050.jpg",
+      "bytes": 289348
+    },
+    {
+      "name": "contour_xsec_z5200.jpg",
+      "bytes": 300132
+    },
+    {
+      "name": "contour_xsec_z5350.jpg",
+      "bytes": 297727
+    },
+    {
+      "name": "contour_xsec_z5490.jpg",
+      "bytes": 287788
+    },
+    {
+      "name": "hero_full_PANORAMA.jpg",
+      "bytes": 399063
+    },
+    {
+      "name": "hero_full_TOP10_CROPS.jpg",
+      "bytes": 597216
+    }
+  ],
+  "bowtie_gaps": [
+    [
+      0,
+      4
+    ],
+    [
+      278,
+      288
+    ],
+    [
+      878,
+      894
+    ],
+    [
+      1600,
+      1614
+    ],
+    [
+      2336,
+      2344
+    ],
+    [
+      2688,
+      2706
+    ],
+    [
+      3158,
+      3170
+    ],
+    [
+      3652,
+      3668
+    ],
+    [
+      4552,
+      4562
+    ],
+    [
+      4592,
+      4606
+    ],
+    [
+      5558,
+      5576
+    ],
+    [
+      6324,
+      6340
+    ],
+    [
+      6800,
+      6816
+    ],
+    [
+      7584,
+      7594
+    ],
+    [
+      7644,
+      7658
+    ],
+    [
+      7760,
+      7770
+    ],
+    [
+      9542,
+      9556
+    ],
+    [
+      10018,
+      10026
+    ],
+    [
+      10688,
+      10696
+    ],
+    [
+      11802,
+      11816
+    ],
+    [
+      12652,
+      12676
+    ],
+    [
+      14140,
+      14156
+    ],
+    [
+      14764,
+      14790
+    ],
+    [
+      15116,
+      15132
+    ],
+    [
+      16022,
+      16040
+    ],
+    [
+      16300,
+      16312
+    ],
+    [
+      16366,
+      16376
+    ],
+    [
+      17534,
+      17552
+    ],
+    [
+      18020,
+      18034
+    ],
+    [
+      18050,
+      18064
+    ],
+    [
+      18462,
+      18478
+    ],
+    [
+      19566,
+      19582
+    ],
+    [
+      20180,
+      20192
+    ],
+    [
+      20320,
+      20338
+    ],
+    [
+      20946,
+      20962
+    ],
+    [
+      21842,
+      21856
+    ],
+    [
+      22738,
+      22762
+    ],
+    [
+      22812,
+      22826
+    ],
+    [
+      23306,
+      23324
+    ],
+    [
+      23638,
+      23656
+    ],
+    [
+      23952,
+      23958
+    ]
+  ],
+  "hairpins": [
+    {
+      "id": "hairpin_1",
+      "label": "Hairpin #1 (155\u00b0)",
+      "x": 2334,
+      "y": 83,
+      "angle_deg": 154.8,
+      "zyx": [
+        5244.0,
+        3454.6,
+        4770.7
+      ]
+    },
+    {
+      "id": "hairpin_2",
+      "label": "Hairpin #2 (146\u00b0)",
+      "x": 274,
+      "y": 83,
+      "angle_deg": 146.5,
+      "zyx": [
+        5244.0,
+        4014.6,
+        4222.5
+      ]
+    },
+    {
+      "id": "hairpin_3",
+      "label": "Hairpin #3 (145\u00b0)",
+      "x": 12143,
+      "y": 83,
+      "angle_deg": 144.6,
+      "zyx": [
+        5244.0,
+        3466.0,
+        2114.1
+      ]
+    },
+    {
+      "id": "hairpin_4",
+      "label": "Hairpin #4 (142\u00b0)",
+      "x": 8459,
+      "y": 83,
+      "angle_deg": 142.2,
+      "zyx": [
+        5244.0,
+        3502.6,
+        2224.7
+      ]
+    },
+    {
+      "id": "hairpin_5",
+      "label": "Hairpin #5 (138\u00b0)",
+      "x": 5634,
+      "y": 83,
+      "angle_deg": 138.2,
+      "zyx": [
+        5244.0,
+        3661.6,
+        2504.8
+      ]
+    }
+  ],
+  "tta_upgrades": [
+    {
+      "c0": 3200,
+      "c1": 3920,
+      "wall_s": 670.0,
+      "tag": "tta_P1_b03",
+      "raw_map_x": [
+        6400,
+        7840
+      ],
+      "upright_map_x": [
+        16118,
+        17558
+      ]
+    },
+    {
+      "c0": 5120,
+      "c1": 5632,
+      "wall_s": 703.0,
+      "tag": "tta_top_unread",
+      "raw_map_x": [
+        10240,
+        11264
+      ],
+      "upright_map_x": [
+        12694,
+        13718
+      ]
+    }
+  ],
+  "seam_diffs": [
+    {
+      "seam": "chunk0->chunk1",
+      "ov_map_px": 128,
+      "rv5_med_abs_diff": 0.0,
+      "stu_med_abs_diff": 4.0
+    },
+    {
+      "seam": "chunk1->chunk2",
+      "ov_map_px": 128,
+      "rv5_med_abs_diff": 0.0,
+      "stu_med_abs_diff": 1.0
+    },
+    {
+      "seam": "chunk2->chunk3_bench",
+      "ov_map_px": 128,
+      "rv5_med_abs_diff": 0.0,
+      "stu_med_abs_diff": 7.0
+    },
+    {
+      "seam": "chunk3_bench->chunk4",
+      "ov_map_px": 128,
+      "rv5_med_abs_diff": 1.0,
+      "stu_med_abs_diff": 3.0
+    },
+    {
+      "seam": "chunk4->chunk5",
+      "ov_map_px": 128,
+      "rv5_med_abs_diff": 0.0,
+      "stu_med_abs_diff": 8.0
+    }
+  ],
+  "landing_rect": [
+    16380,
+    0,
+    1080,
+    166
+  ],
+  "jumps": [
+    {
+      "id": "p1",
+      "label": "P1_b03",
+      "x0": 16560,
+      "x1": 17180,
+      "desc": "Known verified Page 1 (b03) \u00b7 TTA passes=4 \u00b7 score 0.681"
+    },
+    {
+      "id": "p2",
+      "label": "P2_g161",
+      "x0": 8480,
+      "x1": 9140,
+      "desc": "Known verified Page 2 (g161, L3: \u03b4 \u03b7 \u03c4 \u03b9) \u00b7 TTA passes=4 \u00b7 score 0.630"
+    },
+    {
+      "id": "u2",
+      "label": "Unread #2 (\u039f\u03a4\u0399?)",
+      "x0": 6920,
+      "x1": 7456,
+      "desc": "AI dual-ink candidate #2 (score 0.620, pending human verification)"
+    },
+    {
+      "id": "u3",
+      "label": "Unread #3",
+      "x0": 17100,
+      "x1": 17628,
+      "desc": "AI dual-ink candidate #3 (score 0.606, pending human verification)"
+    },
+    {
+      "id": "u4",
+      "label": "Unread #4",
+      "x0": 13260,
+      "x1": 13788,
+      "desc": "AI dual-ink candidate #4 (score 0.594, TTA passes=4, pending human verification)"
+    }
+  ],
+  "provenance": {
+    "villa": "villa@4aedfb25",
+    "villa_sha": "4aedfb25892acd8f2b662b6e6d50cc845df5335c",
+    "merge_workers": 1,
+    "tile_ov": 56,
+    "border_trim": 10,
+    "max_snap_vx": 0.0,
+    "pure_ct_geometry_only": true,
+    "vast_spend_usd": 0.0,
+    "render_device": "Local M5 MPS ($0)",
+    "sd4_p50": 4.009,
+    "sd4_p95": 4.561,
+    "sr_p50": 1.053,
+    "sr_p95": 1.667,
+    "self_overlap_pct": 0.0,
+    "flipped_tris": 0,
+    "n_tris": 1489184,
+    "ghostkit_verdict": "STABLE",
+    "ghostkit_pct_4vx": 0.0,
+    "calibration": {
+      "P1_b03": {
+        "n_in_bbox": 104,
+        "med_dist_vx": 2.75,
+        "p90_dist_vx": 48.659,
+        "pct_le_3vx": 58.65,
+        "pct_le_5vx": 78.85,
+        "pct_le_10vx": 78.85,
+        "n_total_file": 2001
+      },
+      "P2_g161": {
+        "n_in_bbox": 142,
+        "med_dist_vx": 2.738,
+        "p90_dist_vx": 13.789,
+        "pct_le_3vx": 60.56,
+        "pct_le_5vx": 76.76,
+        "pct_le_10vx": 80.99,
+        "n_total_file": 2003
+      },
+      "L3_all": {
+        "n_in_bbox": 4,
+        "med_dist_vx": 2.897,
+        "p90_dist_vx": 3.334,
+        "pct_le_3vx": 50.0,
+        "pct_le_5vx": 100.0,
+        "pct_le_10vx": 100.0,
+        "n_total_file": 67
+      }
+    },
+    "models": {
+      "rv5_sha256_prefix": "f0b95b10be83",
+      "rv5_sha256": "f0b95b10be83ffdfc92005646b268266768b5b466205a4969b3ea9554d8ef826",
+      "rv5_order": "RV5_OFFS ascending [-7.5..+7.5], reverse=True",
+      "rv5_tta": "passes=4, ov=0.5 on P1_b03, P2_g161, and top unread window; passes=1 elsewhere",
+      "rv5_max": 207,
+      "rv5_mean_valid": 76.11,
+      "studio_sha256_prefix": "ec1f239a9764",
+      "studio_sha256": "ec1f239a9764a6f5d5ed8ec5c217db07cc6c524ededa2467adbc4afd0c0606f5",
+      "studio_order": "DESC_HALF=[+7.5..-7.5] reading side, stride=64 Hann everywhere",
+      "studio_max": 254,
+      "studio_mean_valid": 71.74
+    },
+    "r2_prefix": "pherc0846b-intact-unroll-20261223/V3_CONTOUR_360/",
+    "r2_objects": {
+      "sheets_V3_CONTOUR.tar": {
+        "bytes": 261222400,
+        "sha256_prefix": "457d1cbbaba5f274",
+        "r2_key": "pherc0846b-intact-unroll-20261223/V3_CONTOUR_360/sheets_V3_CONTOUR.tar"
+      },
+      "maps_V3_CONTOUR.tar": {
+        "bytes": 983040,
+        "sha256_prefix": "4b49dc130fbd04d4",
+        "r2_key": "pherc0846b-intact-unroll-20261223/V3_CONTOUR_360/maps_V3_CONTOUR.tar"
+      },
+      "qa_V3_CONTOUR.tar": {
+        "bytes": 4106240,
+        "sha256_prefix": "cbb81a192f6b2c45",
+        "r2_key": "pherc0846b-intact-unroll-20261223/V3_CONTOUR_360/qa_V3_CONTOUR.tar"
+      },
+      "maps_V3_CONTOUR_FULL.tar": {
+        "bytes": 6983680,
+        "sha256_prefix": "ae6386c5f1285b14",
+        "r2_key": "pherc0846b-intact-unroll-20261223/V3_CONTOUR_360/maps_V3_CONTOUR_FULL.tar"
+      },
+      "qa_V3_CONTOUR_FULL.tar": {
+        "bytes": 3604480,
+        "sha256_prefix": "d59f1f3c2dc1cd72",
+        "r2_key": "pherc0846b-intact-unroll-20261223/V3_CONTOUR_360/qa_V3_CONTOUR_FULL.tar"
+      }
+    }
+  }
+}
