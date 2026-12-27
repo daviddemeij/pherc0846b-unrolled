@@ -1,441 +1,454 @@
-/* PHerc. 0846B CORE_360 — full-resolution OpenSeadragon Deep Zoom viewer + optional traces/labels */
-(async function () {
-  "use strict";
-  const $ = (id) => document.getElementById(id);
-  const P = await fetch("turns.json").then((r) => r.json());
-  const turns = P.turns; // left-to-right upright order: w=-4 .. w=-19
-  const byNumber = Object.fromEntries(turns.map((v) => [v.t, v]));
+'use strict';
 
-  const ovCanvas = $("ov");
-  const ovCtx = ovCanvas.getContext("2d");
-  const legendEl = $("legend");
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const sign = n => n > 0 ? '+' + n : String(n);
+const surface = $('surface');
+const ctx = surface.getContext('2d', {alpha:false});
+const back = '#0e100f';
+const opacity = $('inkStrength').querySelector('input');
+const cache = new Map(), pending = new Map(), failed = new Map();
+const points = new Map();
+let info, masks, view, map, desired = new Map(), jobs = [], version = 0;
+let width, height, dpr, frame, noticeTimer, mode = 'mix', active = null;
+const KEY = (level, x, y) => level * 10000 + x * 10 + y;
+const panelAt = x => info.panels.find(p => x < p.x + p.w) || info.panels.at(-1);
+const pixel = (v, s, n) => v * s + n / 2;
+const panelByK = k => info.panels[k - info.panels[0].k];
+const byMode = [...document.querySelectorAll('[data-mode]')];
 
-  const LABEL_COLORS = {
-    confirmed: { stroke: "#2b7de9", fill: "rgba(43,125,233,0.11)", badge: "rgba(20,70,150,0.88)", name: "Confirmed FL" },
-    vincent: { stroke: "#a26df0", fill: "rgba(162,109,240,0.11)", badge: "rgba(95,52,155,0.88)", name: "Verified" },
-    clear: { stroke: "#22c57a", fill: "rgba(34,197,122,0.10)", badge: "rgba(18,112,68,0.88)", name: "New clear" },
-    uncertain: { stroke: "#f59e0b", fill: "rgba(245,158,11,0.10)", badge: "rgba(155,95,8,0.88)", name: "New uncertain" },
-  };
-  let labelData = null;
-  fetch("labels.json")
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => {
-      labelData = d;
-      if (d && d.items) {
-        legendEl.innerHTML =
-          `<span><i style="background:${LABEL_COLORS.confirmed.stroke}"></i>Confirmed FL</span>` +
-          `<span><i style="background:${LABEL_COLORS.vincent.stroke}"></i>Verified</span>` +
-          `<span><i style="background:${LABEL_COLORS.clear.stroke}"></i>New clear</span>` +
-          `<span><i style="background:${LABEL_COLORS.uncertain.stroke}"></i>New uncertain (&middot;)</span>`;
-        drawOverlay();
-      }
-    })
-    .catch(() => {});
+function notify(text) {
+  $('notice').textContent = text;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { $('notice').textContent = ''; }, 2600);
+}
 
-  const dzi = (name) => ({
-    Image: {
-      xmlns: "http://schemas.microsoft.com/deepzoom/2008",
-      Url: name + "_files/",
-      Format: "jpg",
-      Overlap: "0",
-      TileSize: String(P.tile),
-      Size: { Width: String(P.width), Height: String(P.height) },
-    },
-  });
+function canvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return c;
+}
 
-  const viewer = OpenSeadragon({
-    id: "view",
-    drawer: "canvas",
-    showNavigationControl: false,
-    showNavigator: true,
-    navigatorId: "strip",
-    navigatorBorderColor: "#f0cf6b",
-    navigatorBackground: "#060606",
-    maxZoomPixelRatio: 4,
-    minZoomImageRatio: 0.9,
-    visibilityRatio: 0.3,
-    animationTime: 0.6,
-    imageLoaderLimit: 12,
-    maxImageCacheCount: 900,
-    gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: true },
-    gestureSettingsTouch: { clickToZoom: false, dblClickToZoom: true },
-  });
+function requestDraw() {
+  if (!frame) frame = requestAnimationFrame(draw);
+}
 
-  const add = (o) => new Promise((ok, no) => viewer.addTiledImage({ ...o, success: (e) => ok(e.item), error: no }));
-  const scan = await add({ tileSource: dzi("scan") });
-  const ink = await add({ tileSource: dzi("ink"), compositeOperation: "multiply", opacity: 0.85 });
-  const raw = await add({ tileSource: dzi("raw"), opacity: 0 });
+// Stacked grayscale planes keep the two measurements independent of display color.
+async function decode(t, signal) {
+  const path = info.root + '/' + t.l + '/' + t.x + '_' + t.y + '.webp';
+  const response = await fetch(path, {signal});
+  if (!response.ok) throw Error('Could not load ' + path);
+  const bitmap = await createImageBitmap(await response.blob(), {colorSpaceConversion:'none'});
+  const w = bitmap.width, h = bitmap.height / (t.l ? 3 : 2);
+  if (!Number.isInteger(h) || h > info.tile || w > info.tile) throw Error('Invalid band size');
+  const c = canvas(w, bitmap.height);
+  const g = c.getContext('2d', {willReadFrequently:true});
+  g.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  const data = g.getImageData(0, 0, w, c.height).data;
+  const n = w * h, buf = new Uint8Array(3 * n);
+  for (let i=0; i<n; i++) {
+    buf[i] = data[4*i];
+    buf[n+i] = data[4*(i+n)];
+    buf[2*n+i] = t.l ? data[4*(i+2*n)] : (buf[i] ? 255 : 0);
+  }
+  c.height = h;
+  return {...t, c, buf, w, h, version:-1};
+}
 
-  const toView = (x, y) => scan.imageToViewportCoordinates(x, y);
-  const toImage = (p) => scan.viewportToImageCoordinates(p);
-  const toScreen = (ix, iy) => viewer.viewport.pixelFromPoint(toView(ix, iy), true);
+function paint(tile, context=false) {
+  if (!context && tile.version === version) return tile.c;
+  const {w,h,buf} = tile;
+  const c = context ? canvas(w,h) : tile.c;
+  const g = c.getContext('2d');
+  const im = g.createImageData(w,h), out = im.data;
+  const n = w*h, alpha = Number(opacity.value)/100;
+  for (let i=0; i<n; i++) {
+    const ct = buf[i], p = buf[i+n], a = buf[i+2*n];
+    if (!a) continue;
+    const j = 4*i;
+    if (!context && mode === 'ink') {
+      out[j] = out[j+1] = out[j+2] = p;
+    } else {
+      const t = clamp(148 + (ct-128)*1.48, 30, 238);
+      const ink = context || mode === 'ct' ? 0 : alpha * clamp((p-74)/83,0,1);
+      const paper = t * (1-ink);
+      const neutral = !context && mode === 'ct';
+      out[j] = neutral ? paper : paper * 1.09;
+      out[j+1] = neutral ? paper : paper * .97;
+      out[j+2] = neutral ? paper : paper * .79;
+    }
+    out[j+3] = a;
+  }
+  g.putImageData(im,0,0);
+  if (!context) tile.version = version;
+  return c;
+}
 
-  for (const v of turns) {
-    const e = document.createElement("div");
-    e.className = "turn" + (v.label ? " star" : "");
-    e.textContent = v.label ? `w=${v.t} ★ ${v.label}` : `w=${v.t}`;
-    v.el = e;
-    viewer.addOverlay({
-      element: e,
-      location: toView(v.x + 12, v.y),
-      placement: OpenSeadragon.Placement.BOTTOM_LEFT,
-      checkResize: false,
+function pump() {
+  while (pending.size < 8 && jobs.length) {
+    const t = jobs.shift(), id = KEY(t.l,t.x,t.y);
+    if (pending.has(id) || cache.has(id) || !desired.has(id)) continue;
+    if ((failed.get(id)?.time || 0) > Date.now()) continue;
+    const ctl = new AbortController();
+    pending.set(id,ctl);
+    decode(t,ctl.signal).then(tile => {
+      cache.set(id,tile);
+      failed.delete(id);
+    }).catch(error => {
+      if (error.name === 'AbortError') return;
+      const count = (failed.get(id)?.count || 0)+1;
+      const retry = Math.min(30000, 800 * Math.pow(2,count));
+      failed.set(id,{time:Date.now()+retry,count});
+      if (count === 2) notify('Some tiles are unavailable. Retrying…');
+      setTimeout(requestDraw,retry+20);
+    }).finally(() => {
+      pending.delete(id);
+      requestDraw();
+      pump();
     });
   }
+}
 
-  const steps = [
-    [0.1, "1 mm"], [0.2, "2 mm"], [0.5, "5 mm"],
-    [1, "1 cm"], [2, "2 cm"], [5, "5 cm"],
-    [10, "10 cm"], [20, "20 cm"], [50, "50 cm"], [100, "1 m"],
-  ];
+function clampView() {
+  view.z = clamp(view.z,Math.min(width/info.width,height/info.height),8);
+  const px = width / view.z >= info.width ? info.width/2 : 0.001;
+  const py = Math.min(info.height/2,height/view.z*.25);
+  view.x = clamp(view.x,px,info.width-px);
+  view.y = clamp(view.y,py,info.height-py);
+}
 
-  function drawOverlay() {
-    const vw = ovCanvas.clientWidth || 1;
-    const vh = ovCanvas.clientHeight || 1;
-    const dpr = window.devicePixelRatio || 1;
-    if (ovCanvas.width !== Math.round(vw * dpr) || ovCanvas.height !== Math.round(vh * dpr)) {
-      ovCanvas.width = Math.round(vw * dpr);
-      ovCanvas.height = Math.round(vh * dpr);
-    }
-    ovCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ovCtx.clearRect(0, 0, vw, vh);
-
-    const show = $("labels").checked && labelData && labelData.items;
-    legendEl.hidden = !show;
-    if (!show) return;
-
-    const k = scan.viewportToImageZoom(viewer.viewport.getZoom(true));
-    const sw = Math.max(1.6, Math.min(5.5, 4.2 * k));
-    ovCtx.lineCap = "round";
-    ovCtx.lineJoin = "round";
-
-    for (const it of labelData.items) {
-      const [bx0, by0, bx1, by1] = it.box;
-      const p0 = toScreen(bx0, by0);
-      const p1 = toScreen(bx1, by1);
-      if (p1.x < -30 || p0.x > vw + 30 || p1.y < -30 || p0.y > vh + 30) continue;
-
-      const c = LABEL_COLORS[it.status] || LABEL_COLORS.uncertain;
-      const bw = Math.max(2, p1.x - p0.x);
-      const bh = Math.max(2, p1.y - p0.y);
-
-      // Subtle rounded bounding box
-      ovCtx.fillStyle = c.fill;
-      ovCtx.strokeStyle = c.stroke;
-      ovCtx.lineWidth = 1.25;
-      ovCtx.globalAlpha = 0.85;
-      const rad = Math.min(4, bw * 0.2, bh * 0.2);
-      ovCtx.beginPath();
-      ovCtx.moveTo(p0.x + rad, p0.y);
-      ovCtx.lineTo(p1.x - rad, p0.y);
-      ovCtx.quadraticCurveTo(p1.x, p0.y, p1.x, p0.y + rad);
-      ovCtx.lineTo(p1.x, p1.y - rad);
-      ovCtx.quadraticCurveTo(p1.x, p1.y, p1.x - rad, p1.y);
-      ovCtx.lineTo(p0.x + rad, p1.y);
-      ovCtx.quadraticCurveTo(p0.x, p1.y, p0.x, p1.y - rad);
-      ovCtx.lineTo(p0.x, p0.y + rad);
-      ovCtx.quadraticCurveTo(p0.x, p0.y, p0.x + rad, p0.y);
-      ovCtx.closePath();
-      ovCtx.fill();
-      ovCtx.stroke();
-
-      // Hand-traced polylines
-      if (it.strokes && it.strokes.length) {
-        ovCtx.strokeStyle = c.stroke;
-        ovCtx.lineWidth = sw;
-        ovCtx.globalAlpha = 0.78;
-        for (const poly of it.strokes) {
-          if (poly.length < 2) continue;
-          ovCtx.beginPath();
-          const s0 = toScreen(poly[0][0], poly[0][1]);
-          ovCtx.moveTo(s0.x, s0.y);
-          for (let i = 1; i < poly.length; i++) {
-            const si = toScreen(poly[i][0], poly[i][1]);
-            ovCtx.lineTo(si.x, si.y);
-          }
-          ovCtx.stroke();
-        }
+// Use one source per destination rectangle so a coarse fallback never shows through a gap.
+function draw() {
+  frame = 0;
+  if (!view) return;
+  clampView();
+  const {x,y,z} = view, s = z*dpr, n = info.tile, max = info.levels.length-1;
+  let l = clamp(Math.round(Math.log2(1/s)),0,max);
+  while (l < max && surface.width*surface.height / (n * n * (s * 2**l)**2) > 48) l++;
+  const span = n * 2**l, left = width/(2*z), top = height/(2*z);
+  const a = Math.max(0,Math.floor((x-left)/span)), b = Math.ceil(Math.min(x+left,info.width)/span);
+  const c = Math.max(0,Math.floor((y-top)/span)), d = Math.ceil(Math.min(y+top,info.height)/span);
+  const dx = value => Math.round(pixel(value-x,s,surface.width));
+  const dy = value => Math.round(pixel(value-y,s,surface.height));
+  ctx.fillStyle = back;
+  ctx.fillRect(0,0,surface.width,surface.height);
+  ctx.imageSmoothingEnabled = s <= 2;
+  const wants = new Map();
+  let visible=0, shown=0, complete=0;
+  for (let i=a;i<b;i++) for (let j=c;j<d;j++) {
+    if (!masks[l].has(i*10+j)) continue;
+    visible++;
+    const u=i*span,v=j*span;
+    const r=Math.min(info.width,u+span),bt=Math.min(info.height,v+span);
+    const dist = Math.abs(u+span/2-x)+Math.abs(v+span/2-y);
+    for (let m=l;m<=max;m++) {
+      const step=2**m, tx=Math.floor(u/(step*n)),ty=Math.floor(v/(step*n));
+      const key=KEY(m,tx,ty), tile=cache.get(key);
+      if (tile || m===l || m===Math.min(max,l+2)) {
+        wants.set(key,{l:m,x:tx,y:ty,dist:dist-(m-l)*span*5});
       }
-
-      // Greek letter glyph badge when box is big enough
-      if (bw >= 14) {
-        const fs = Math.max(10, Math.min(15, Math.round(bw * 0.42)));
-        ovCtx.font = `700 ${fs}px Georgia, "Times New Roman", serif`;
-        const txt = it.status === "uncertain" ? `${it.glyph}·` : it.glyph;
-        const tw = ovCtx.measureText(txt).width;
-        const bx = p0.x;
-        const by = Math.max(2, p0.y - fs - 4);
-        ovCtx.globalAlpha = 0.92;
-        ovCtx.fillStyle = c.badge;
-        ovCtx.fillRect(bx, by, tw + 6, fs + 3);
-        ovCtx.fillStyle = "#ffffff";
-        ovCtx.textBaseline = "top";
-        ovCtx.fillText(txt, bx + 3, by + 1);
-      }
+      if (!tile) continue;
+      shown++;
+      if (l===m) complete++;
+      cache.delete(key);
+      cache.set(key,tile);
+      ctx.drawImage(paint(tile),u/step-tx*n,v/step-ty*n,(r-u)/step,(bt-v)/step,
+        dx(u),dy(v),dx(r)-dx(u),dy(bt)-dy(v));
+      break;
     }
-    ovCtx.globalAlpha = 1.0;
   }
-
-  function labels() {
-    const k = scan.viewportToImageZoom(viewer.viewport.getZoom(true));
-    for (const v of turns) {
-      v.el.style.visibility = v.W * k > 44 || (v.label && v.W * k > 18) ? "visible" : "hidden";
+  // A cut is a map boundary. It does not imply a continuous physical join.
+  if (z>.025) {
+    ctx.save();
+    ctx.strokeStyle='rgba(236,215,178,.65)';
+    ctx.setLineDash([4*dpr,5*dpr]);
+    ctx.lineWidth=dpr;
+    for (const p of info.panels.slice(1)) {
+      if (p.x<=x-left || p.x>=x+left) continue;
+      ctx.beginPath();
+      ctx.moveTo(dx(p.x),Math.max(0,dy(0)));
+      ctx.lineTo(dx(p.x),Math.min(surface.height,dy(info.height)));
+      ctx.stroke();
     }
-    const pxPerCm = (k * 1e4) / P.um;
-    const [n, name] = steps.filter((s) => s[0] * pxPerCm <= 180).pop() || steps[0];
-    $("ruler").firstElementChild.style.width = Math.max(20, Math.round(n * pxPerCm)) + "px";
-    $("ruler").lastElementChild.textContent = name;
-    drawOverlay();
+    ctx.restore();
   }
-  viewer.addHandler("update-viewport", labels);
-  viewer.addHandler("animation", drawOverlay);
-  viewer.addHandler("resize", drawOverlay);
-
-  const nodes = {};
-  const loadCoords = (v) => (nodes[v.t] ||= fetch(v.bin).then((r) => r.arrayBuffer()).then((b) => new Int16Array(b)));
-
-  function place(v, c, x, y) {
-    const j = ((x - v.x) / v.W) * v.cols - 0.5;
-    const i = ((y - v.y) / v.H) * v.rows - 0.5;
-    const j0 = Math.floor(j), i0 = Math.floor(i);
-    if (i0 < 0 || j0 < 0 || i0 + 1 >= v.rows || j0 + 1 >= v.cols) return null;
-    const fi = i - i0, fj = j - j0;
-    const out = [0, 0, 0];
-    let sum = 0;
-    const wts = [
-      [i0, j0, (1 - fi) * (1 - fj)],
-      [i0, j0 + 1, (1 - fi) * fj],
-      [i0 + 1, j0, fi * (1 - fj)],
-      [i0 + 1, j0 + 1, fi * fj],
-    ];
-    for (const [a, b, w] of wts) {
-      const k = 3 * (a * v.cols + b);
-      if (c[k] < 0) continue;
-      sum += w;
-      out[0] += w * c[k];
-      out[1] += w * c[k + 1];
-      out[2] += w * c[k + 2];
-    }
-    return sum > 0.3 ? out.map((q) => Math.round(q / sum)) : null;
+  desired = wants;
+  jobs = [...wants.values()].sort((a,b)=>a.dist-b.dist);
+  for (const [k,v] of pending) if (!desired.has(k)) v.abort();
+  for (const k of cache.keys()) {
+    if (cache.size<=97) break;
+    if (!desired.has(k)) cache.delete(k);
   }
-
-  function findLabel(x, y) {
-    if (!$("labels").checked || !labelData || !labelData.items) return null;
-    let best = null, bestA = Infinity;
-    for (const it of labelData.items) {
-      const [x0, y0, x1, y1] = it.box;
-      if (x >= x0 && x <= x1 && y >= y0 && y <= y1) {
-        const a = (x1 - x0) * (y1 - y0);
-        if (a < bestA) { best = it; bestA = a; }
-      }
-    }
-    return best;
+  pump();
+  const p = panelAt(x);
+  $('current').textContent = 'Winding ' + sign(p.k);
+  $('winding').value = p.k;
+  $('prev').disabled = p===info.panels[0];
+  $('next').disabled = p===info.panels.at(-1);
+  $('ratio').textContent = (z<.01 ? (z*100).toFixed(1) : Math.round(z*100))+'%';
+  $('loading').hidden = shown>0 || !visible;
+  if (!$('loading').hidden) $('loading').textContent = 'Loading scan…';
+  if (!visible && z>.05) {
+    $('loading').hidden=false;
+    $('loading').textContent = p.n ? 'No surface in this area · F to fit' : 'No supported surface on this winding';
   }
-
-  async function find(x, y) {
-    for (const v of turns) {
-      if (x < v.x || x > v.x + v.W || y < v.y || y > v.y + v.H) continue;
-      const p = place(v, await loadCoords(v), x, y);
-      if (p) return { v, p, x, y, hit: findLabel(x, y) };
-    }
-    return null;
-  }
-
-  let hover = 0;
-  new OpenSeadragon.MouseTracker({
-    element: viewer.container,
-    moveHandler: async (e) => {
-      const q = toImage(viewer.viewport.pointFromPixel(e.position));
-      const me = ++hover;
-      const f = await find(q.x, q.y);
-      if (me !== hover) return;
-      if (!f) { $("where").textContent = ""; return; }
-      const cm = ((q.x * P.um) / 1e4).toFixed(1);
-      const ltxt = f.hit ? ` · ${f.hit.glyph} (${f.hit.raw_status})` : "";
-      $("where").textContent = `w=${f.v.t} · ${cm} cm · z ${f.p[0]}  y ${f.p[1]}  x ${f.p[2]}${ltxt}`;
-    },
-  }).setTracking(true);
-
-  let pin = null;
-  let timer = 0;
-  const note = (t) => {
-    $("note").textContent = t;
-    $("note").classList.add("on");
-    clearTimeout(timer);
-    timer = setTimeout(() => $("note").classList.remove("on"), 2600);
-  };
-
-  const makeLink = (f) => {
-    const u = new URL(location.href);
-    const lflag = $("labels").checked ? "&labels=1" : "";
-    u.hash = `z=${f.p[0]}&y=${f.p[1]}&x=${f.p[2]}&zoom=${viewer.viewport.getZoom().toPrecision(4)}&ink=${$("ink").value}&turn=${f.v.t}${lflag}`;
-    return u.href;
-  };
-
-  function showCard(f) {
-    if (pin) viewer.removeOverlay(pin);
-    pin = document.createElement("div");
-    pin.className = "pin";
-    viewer.addOverlay({ element: pin, location: toView(f.x, f.y), checkResize: false });
-    const v = f.v;
-    const zyx = `${f.p[0]} ${f.p[1]} ${f.p[2]}`;
-    const cm = ((f.x * P.um) / 1e4).toFixed(1);
-    const stats =
-      v.blind_r_gt05 != null
-        ? `R=${v.r_gt05.toFixed(2)}% &middot; B=${v.blind_r_gt05.toFixed(2)}% &middot; R/B=${v.rb_ratio}&times;`
-        : `R=${v.r_gt05.toFixed(2)}% &middot; ${v.n_strokes} strokes`;
-    const hitHtml = f.hit
-      ? `<div style="color:${(LABEL_COLORS[f.hit.status] || LABEL_COLORS.uncertain).stroke};font-weight:600">Letter: ${f.hit.glyph} (${f.hit.letter}, ${f.hit.raw_status})</div>`
-      : "";
-    const c = $("card");
-    c.innerHTML = `
-      <b>w=${v.t}${v.label ? " &middot; " + v.label : ""}</b>
-      ${hitHtml}
-      <div>${cm} cm along strip &middot; ${v.cm2.toFixed(1)} cm&sup2;</div>
-      <div>${stats}</div>
-      <div>Scan (z y x): <code>${zyx}</code></div>
-      <button type="button" id="copy-zyx">Copy z y x</button>
-      <button type="button" id="copy-link">Copy link</button>
-      <button type="button" id="close-card">Close</button>
-    `;
-    c.hidden = false;
-    $("copy-zyx").onclick = () => navigator.clipboard?.writeText(zyx).then(() => note("Copied " + zyx));
-    $("copy-link").onclick = () => {
-      const l = makeLink(f);
-      history.replaceState(null, "", new URL(l).hash);
-      navigator.clipboard?.writeText(l).then(() => note("Link copied"));
-    };
-    $("close-card").onclick = () => {
-      if (pin) { viewer.removeOverlay(pin); pin = null; }
-      c.hidden = true;
-    };
-  }
-
-  viewer.addHandler("canvas-click", async (e) => {
-    if (!e.quick) return;
-    const q = toImage(viewer.viewport.pointFromPixel(e.position));
-    const f = await find(q.x, q.y);
-    if (f) showCard(f);
-    else {
-      if (pin) { viewer.removeOverlay(pin); pin = null; }
-      $("card").hidden = true;
-    }
+  surface.setAttribute('aria-busy',String(complete<visible));
+  const x0=Math.max(0,x-left),y0=Math.max(0,y-top);
+  Object.assign($('lens').style,{
+    left:100*x0/info.width+'%',top:100*y0/info.height+'%',
+    width:100*(Math.min(x+left,info.width)-x0)/info.width+'%',
+    height:100*(Math.min(y+top,info.height)-y0)/info.height+'%'
   });
-
-  const toTurn = (t, padFrac = 0.03) => {
-    const v = byNumber[t];
-    if (!v) return note(`Available windings: w=${turns[0].t} to w=${turns[turns.length - 1].t}`);
-    const padX = v.W * padFrac;
-    viewer.viewport.fitBounds(scan.imageToViewportRectangle(v.x - padX, v.y - 160, v.W + 2 * padX, v.H + 260));
-    note(`w=${v.t}${v.label ? " — " + v.label : ""} (${v.cm2.toFixed(1)} cm²)`);
-  };
-
-  async function toPoint(z, y, x, zoom, turn) {
-    note("Looking for that place...");
-    let best = { d: Infinity };
-    const cand = turn && byNumber[turn] ? [byNumber[turn]] : turns;
-    for (const v of cand) {
-      if (z < v.z_min - 300 || z > v.z_max + 300) continue;
-      const c = await loadCoords(v);
-      for (let k = 0; k < c.length; k += 3) {
-        if (c[k] < 0) continue;
-        const d = (c[k] - z) ** 2 + (c[k + 1] - y) ** 2 + (c[k + 2] - x) ** 2;
-        if (d < best.d) {
-          const idx = k / 3;
-          best = { d, v, i: Math.floor(idx / v.cols), j: idx % v.cols, p: [c[k], c[k + 1], c[k + 2]] };
-        }
-      }
-    }
-    if (!best.v) return note("No surface at those coordinates");
-    const fx = best.v.x + ((best.j + 0.5) / best.v.cols) * best.v.W;
-    const fy = best.v.y + ((best.i + 0.5) / best.v.rows) * best.v.H;
-    const f = { v: best.v, p: best.p, x: fx, y: fy, hit: findLabel(fx, fy) };
-    viewer.viewport.zoomTo(zoom || scan.imageToViewportZoom(0.9), null, true);
-    viewer.viewport.panTo(toView(f.x, f.y), true);
-    showCard(f);
-    const mm = (Math.sqrt(best.d) * P.volume_um) / 1000;
-    note(mm < 0.6 ? `w=${f.v.t}` : `Nearest sheet w=${f.v.t} (${mm.toFixed(1)} mm away)`);
+  const val=active || [width/2,height/2];
+  const px=x+(val[0]-width/2)/z,py=y+(val[1]-height/2)/z;
+  const cur=panelAt(px);
+  const tile=cache.get(KEY(0,Math.floor(px/n),Math.floor(py/n)));
+  let label = px>=0 && px<info.width && py>=0 && py<info.height ?
+    'k '+sign(cur.k)+'   ·   u '+Math.floor(px-cur.x)+'   ·   z ≈ '+Math.floor((info.height-py)*3) : '';
+  if (tile && label) {
+    const i=Math.floor(py%n)*tile.w+Math.floor(px%n);
+    label += tile.buf[i] ? '   ·   ink '+(tile.buf[i+tile.w*tile.h]/2.55).toFixed(1)+'%' : '   ·   gap';
   }
+  $('position').textContent = label;
+}
 
-  $("tools").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const n = ($("goto").value.match(/-?\d+(\.\d+)?/g) || []).map(Number);
-    if (n.length === 1) {
-      let wid = Math.round(n[0]);
-      if (wid > 0 && byNumber[-wid] && !byNumber[wid]) wid = -wid;
-      toTurn(wid);
-    } else if (n.length >= 3) {
-      toPoint(n[0], n[1], n[2]);
-    } else {
-      note("Enter a winding (e.g. -15) or z y x");
-    }
+function setMode(m) {
+  mode = m;
+  for (const btn of byMode) btn.setAttribute('aria-pressed',String(m===btn.dataset.mode));
+  $('inkStrength').hidden = m!=='mix';
+  $('legend').hidden = m!=='ink';
+  $('inkStrength').querySelector('output').textContent = opacity.value+'%';
+  version++;
+  requestDraw();
+}
+
+function go(k,focus=false,fit=false) {
+  const p=panelByK(k);
+  if (!p) return;
+  const target=p.focus || [p.x+p.w/2,info.height/2];
+  const old=panelAt(view.x);
+  if (fit) {
+    view={x:p.x+p.w/2,y:info.height/2,z:Math.min(width*.95/p.w,(height-60)*.94/info.height)};
+  } else if (focus) {
+    view={x:target[0],y:target[1],z:Math.max(width/2700,height/2000)};
+  } else {
+    view.x=p.x+p.w*(view.x-old.x)/old.w;
+  }
+  requestDraw();
+}
+
+function page(num) {
+  const [k,u,y]=num===1 ? [13,1384,2829] : [6,1256,2872];
+  view={x:panelByK(k).x+u,y,z:Math.max(height/1800,width/2400)};
+  requestDraw();
+}
+
+function zoom(mult,px=width/2,py=height/2) {
+  const old=view.z;
+  view.z=clamp(view.z*mult,Math.min(width/info.width,height/info.height),8);
+  view.x+=(px-width/2)*(1/old-1/view.z);
+  view.y+=(py-height/2)*(1/old-1/view.z);
+  requestDraw();
+}
+
+function controls() {
+  for (const btn of byMode) btn.onclick=()=>setMode(btn.dataset.mode);
+  opacity.oninput=()=>setMode('mix');
+  $('winding').onchange=e=>go(Number(e.target.value),true);
+  $('p1').onclick=()=>page(1);
+  $('p2').onclick=()=>page(2);
+  $('prev').onclick=()=>go(panelAt(view.x).k-1);
+  $('next').onclick=()=>go(panelAt(view.x).k+1);
+  $('plus').onclick=()=>zoom(1.6);
+  $('minus').onclick=()=>zoom(1/1.6);
+  $('fit').onclick=()=>go(panelAt(view.x).k,false,true);
+  $('ratio').onclick=()=>zoom(1/view.z);
+  $('info').onclick=()=>$('about').showModal();
+  for (const modal of document.querySelectorAll('dialog')) {
+    modal.addEventListener('click', e => {
+      const r=modal.getBoundingClientRect();
+      if (e.target===modal && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)) modal.close();
+    });
+  }
+  $('atlas').onclick=gallery;
+  $('share').onclick=async()=>{
+    const hash=new URLSearchParams({u:Math.round(view.x),v:Math.round(view.y),s:view.z.toPrecision(5),layer:mode,a:opacity.value});
+    const url=new URL(location.href);
+    url.hash=hash.toString();
+    history.replaceState(null,'',url);
+    try { await navigator.clipboard.writeText(url.href); notify('Link to this view copied'); }
+    catch { notify('Link saved to the address bar'); }
+  };
+  window.addEventListener('keydown',e=>{
+    if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey || /SELECT|INPUT/.test(e.target.tagName)) return;
+    const key=e.key.toLowerCase();
+    const button={arrowleft:'prev',arrowright:'next',f:'fit',a:'atlas','+':'plus','=':'plus','-':'minus'}[key];
+    if (button) { e.preventDefault(); $(button).click(); }
+    else if (['1','2','3'].includes(key)) setMode(byMode[Number(key)-1].dataset.mode);
   });
-
-  function layers() {
-    const isRaw = $("raw").checked;
-    const paper = $("scan").checked && !isRaw;
-    if (isRaw) {
-      scan.setOpacity(0);
-      ink.setOpacity(0);
-      raw.setOpacity(1);
-    } else {
-      raw.setOpacity(0);
-      scan.setOpacity(paper ? 1 : 0);
-      ink.setOpacity(paper ? $("ink").value / 100 : 1);
-    }
-    document.body.classList.toggle("white", !paper && !isRaw);
-    document.body.classList.toggle("raw", isRaw);
+  function coords(e) {
+    const b=surface.getBoundingClientRect();
+    return [e.clientX-b.left,e.clientY-b.top];
   }
-  $("ink").addEventListener("input", layers);
-  $("scan").addEventListener("change", () => { if ($("scan").checked) $("raw").checked = false; layers(); });
-  $("raw").addEventListener("change", layers);
-  $("labels").addEventListener("change", drawOverlay);
-
-  const walk = (delta) => {
-    const c = toImage(viewer.viewport.getCenter()).x;
-    const near = turns.reduce((a, b) => (Math.abs(b.x + b.W / 2 - c) < Math.abs(a.x + a.W / 2 - c) ? b : a));
-    const idx = Math.max(0, Math.min(turns.length - 1, turns.indexOf(near) + delta));
-    toTurn(turns[idx].t);
-  };
-  addEventListener("keydown", (e) => {
-    if (e.target.tagName === "INPUT" && e.target.type === "text") return;
-    if (e.key === "Escape") $("about").hidden = true;
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  function gesture() {
+    const [a,b]=[...points.values()];
+    return !b ? [...a,0] : [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])];
+  }
+  surface.onwheel=e=>{
     e.preventDefault();
-    e.stopPropagation();
-    walk(e.key === "ArrowRight" ? 1 : -1);
-  }, true);
-  $("prev").onclick = () => walk(-1);
-  $("next").onclick = () => walk(1);
-  $("jmp-p1").onclick = () => toTurn(-15);
-  $("jmp-p2").onclick = () => toTurn(-8);
-  $("about-open").onclick = () => { $("about").hidden = false; };
-  $("about-close").onclick = () => { $("about").hidden = true; };
-  $("about").onclick = (e) => { if (e.target === $("about")) $("about").hidden = true; };
-
-  $("sub").textContent = `${turns.length} windings · ${(P.total_cm / 100).toFixed(2)} m · ${P.total_cm2.toFixed(0)} cm² · ${P.um.toFixed(1)} µm/px Deep Zoom`;
-  $("about-stats").textContent =
-    `PHerc. 0846B is a carbonised papyrus scroll scanned at ${P.volume_um} µm. ` +
-    `This Deep Zoom strip shows ${turns.length} consecutive full-360° windings (${P.total_cm.toFixed(0)} cm / ${(P.total_cm / 100).toFixed(2)} m long, ` +
-    `${P.height_cm.toFixed(1)} cm tall, ${P.total_cm2.toFixed(0)} cm² valid area, ${P.width.toLocaleString()} × ${P.height.toLocaleString()} px) ` +
-    `extracted from pure-CT WSM v3 (CORE_360, overlap 76) and rotated 180° upright.`;
-
-  const h = new URLSearchParams(location.hash.slice(1));
-  if (h.get("labels") === "1") $("labels").checked = true;
-  if (h.has("ink")) { $("ink").value = h.get("ink"); layers(); }
-  if (h.has("z")) toPoint(+h.get("z"), +h.get("y"), +h.get("x"), +h.get("zoom") || 0, +h.get("turn") || 0);
-  else if (h.has("turn")) toTurn(+h.get("turn"));
-  else if (P.start_rect) {
-    const v = viewer.viewport;
-    const springs = [v.zoomSpring, v.centerSpringX, v.centerSpringY];
-    const [sx, sy, sw, sh] = P.start_rect;
-    v.goHome(true);
-    setTimeout(() => {
-      springs.forEach((q) => { q.animationTime = 2.6; });
-      v.fitBounds(scan.imageToViewportRectangle(sx - 60, sy - 80, sw + 120, sh + 160));
-      setTimeout(() => springs.forEach((q) => { q.animationTime = 0.6; }), 2800);
-    }, 800);
+    zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode===1?.06:e.ctrlKey?.012:.002),-.7,.7)),...coords(e));
+  };
+  surface.onpointerdown=e=>{
+    surface.setPointerCapture(e.pointerId);
+    points.set(e.pointerId,coords(e));
+  };
+  surface.onpointermove=e=>{
+    active=coords(e);
+    if (points.has(e.pointerId)) {
+      const [x,y,d]=gesture();
+      points.set(e.pointerId,active);
+      const [nx,ny,nd]=gesture();
+      view.x-=(nx-x)/view.z;
+      view.y-=(ny-y)/view.z;
+      if (d>0 && nd>0) zoom(nd/d,nx,ny);
+    }
+    requestDraw();
+  };
+  surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>points.delete(e.pointerId);
+  surface.onpointerleave=()=>{ active=null; requestDraw(); };
+  surface.ondblclick=e=>zoom(2,...coords(e));
+  function seek(e) {
+    const b=$('strip').getBoundingClientRect();
+    view.x=info.width*(e.clientX-b.left)/b.width;
+    view.y=info.height*(e.clientY-b.top)/b.height;
+    requestDraw();
   }
-  labels();
-  window.viewer = viewer;
-})();
+  $('strip').onpointerdown=e=>{ $('strip').setPointerCapture(e.pointerId); seek(e); };
+  $('strip').onpointermove=e=>{ if ($('strip').hasPointerCapture(e.pointerId)) seek(e); };
+}
+
+function drawMap() {
+  const dst=$('strip');
+  dst.width=Math.round(dst.clientWidth*dpr);
+  dst.height=Math.round(dst.clientHeight*dpr);
+  const g=dst.getContext('2d');
+  if (map) {
+    g.imageSmoothingQuality='high';
+    g.drawImage(map,0,0,dst.width,dst.height);
+  }
+  g.fillStyle='rgba(9,12,10,.5)';
+  for (const p of info.panels) g.fillRect(Math.round(p.x/info.width*dst.width),0,1,dst.height);
+  const t=$('ticks');
+  t.replaceChildren();
+  const labels=width<600 ? [-64,-16,0,16,45] : [-64,-40,-24,-12,0,8,16,24,32,45];
+  for (const k of labels) {
+    const s=document.createElement('span');
+    s.textContent=sign(k);
+    s.style.left=(k===45 ? 100 : 100*panelByK(k).x/info.width)+'%';
+    t.append(s);
+  }
+}
+
+async function makeMap() {
+  const l=5;
+  const temp=canvas(Math.ceil(info.width/2**l), Math.ceil(info.height/2**l));
+  const g=temp.getContext('2d');
+  const ids=info.levels[l].tiles.slice();
+  async function load() {
+    while (ids.length) {
+      const t=ids.shift(),x=Math.floor(t/10),y=t%10;
+      let tile=cache.get(KEY(l,x,y));
+      if (!tile) tile=await decode({l,x,y});
+      g.drawImage(paint(tile,true),x*info.tile,y*info.tile);
+    }
+  }
+  await Promise.all(Array.from({length:3},load));
+  map=temp;
+  drawMap();
+  if ($('gallery').open) fillGrid();
+}
+
+function fillGrid() {
+  const grid=$('grid');
+  if (!map || grid.childElementCount) return;
+  $('extent').textContent='Select a winding to fit it on screen. Blank areas have no accepted surface.';
+  for (const p of info.panels) {
+    const btn=document.createElement('button');
+    const t=canvas(240,190),g=t.getContext('2d');
+    const r=Math.min(t.width/p.w,t.height/info.height);
+    g.drawImage(map,p.x/32,0,p.w/32,info.height/32,(t.width-p.w*r)/2,
+      (t.height-info.height*r)/2,p.w*r,info.height*r);
+    const title=document.createElement('span');
+    title.textContent='k '+sign(p.k)+(p.n?'':' · empty');
+    btn.append(t,title);
+    btn.dataset.k=p.k;
+    btn.setAttribute('aria-label','View winding '+sign(p.k));
+    btn.onclick=()=>{ $('gallery').close(); go(p.k,false,true); };
+    grid.append(btn);
+  }
+  highlight();
+}
+function highlight() {
+  const k=panelAt(view.x).k;
+  for (const b of $('grid').children) b.setAttribute('aria-current',String(+b.dataset.k===k));
+  $('grid').querySelector('[aria-current=true]')?.scrollIntoView({block:'center'});
+}
+function gallery() {
+  $('gallery').showModal();
+  if (!map) $('extent').textContent='Loading CT overview…';
+  fillGrid();
+  highlight();
+}
+function resize() {
+  width=surface.clientWidth;
+  height=surface.clientHeight;
+  dpr=Math.min(devicePixelRatio || 1,2);
+  surface.width=Math.max(1,Math.round(width*dpr));
+  surface.height=Math.max(1,Math.round(height*dpr));
+  drawMap();
+  requestDraw();
+}
+function restore() {
+  const args=new URLSearchParams(location.hash.slice(1));
+  const [x,y,z]=['u','v','s'].map(k=>Number(args.get(k)));
+  if (args.has('u') && args.has('v') && [x,y,z].every(Number.isFinite) && z>0) view={x,y,z};
+  else if (args.has('k') && panelByK(Number(args.get('k')))) go(Number(args.get('k')),false,true);
+  else if (args.has('page')) page(args.get('page')==='2'?2:1);
+  // Start on winding +2, selected using the support mask alone.
+  else view={x:160677,y:3200,z:Math.max(width/1780,height/1270)};
+  if (args.has('a')) opacity.value=args.get('a');
+  setMode(byMode.some(b=>b.dataset.mode===args.get('layer'))?args.get('layer'):'mix');
+}
+async function start() {
+  const response=await fetch('sheet.json?v=7402fb85');
+  if (!response.ok) throw Error('Missing sheet index');
+  info=await response.json();
+  masks=info.levels.map(l=>new Set(l.tiles));
+  for (const p of info.panels) {
+    const item=document.createElement('option');
+    item.value=p.k;
+    item.textContent='Winding '+sign(p.k)+(p.n?'':' (empty)');
+    $('winding').append(item);
+  }
+  $('summary').textContent=info.panels.length+' labels · '+info.active+' with surface';
+  $('extent').textContent='CT overview of '+info.panels.length+' labels, from −64 to +45. Select a winding to fit it on screen.';
+  view={x:info.width/2,y:info.height/2,z:1};
+  resize();
+  restore();
+  controls();
+  window.addEventListener('resize',resize);
+  window.addEventListener('hashchange',restore);
+  setTimeout(()=>makeMap().catch(()=>{
+    $('hint').textContent='Overview unavailable · retrying';
+    setTimeout(()=>makeMap().then(()=>{ $('hint').textContent='Drag to explore'; }).catch(()=>{ $('hint').textContent='Overview unavailable'; }),3000);
+  }),350);
+}
+
+start().catch(e=>{
+  $('loading').textContent='Unable to load the scan. Reload to try again.';
+  $('loading').className='error';
+  $('loading').hidden=false;
+  console.error(e);
+});
