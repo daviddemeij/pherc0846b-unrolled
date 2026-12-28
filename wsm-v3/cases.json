@@ -1,0 +1,1009 @@
+{
+  "scroll": "PHerc0846B",
+  "scan": "20250804142305",
+  "source": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0846B/volumes/20250804142305-9.362um-1.2m-113keV-masked.zarr/0/",
+  "voxel_um": 9.362,
+  "axes": "ZYX",
+  "level": 0,
+  "checkpoint_sha256": "f4a8747c12cf499ead3cb25ece58ee812b20f88eb102768046b8b601c720e0d9",
+  "villa_commit": "4aedfb25892acd8f2b662b6e6d50cc845df5335c",
+  "model": "WSM v3 EMA",
+  "backend": "MPS FP32",
+  "input_side": 192,
+  "ct_shape": [
+    256,
+    256,
+    256
+  ],
+  "cases": [
+    {
+      "id": 29,
+      "kind": "disagreement",
+      "origin_zyx": [
+        6696,
+        4492,
+        3912
+      ],
+      "cube_sha256": "53c18a9435535bf2239893fcb745598ee8449af960c5b7e1846ce63e1fc54fd4",
+      "points_zyx": [
+        [
+          6828.5,
+          4594.5,
+          4008.5
+        ],
+        [
+          6828.5,
+          4620.5,
+          4008.5
+        ]
+      ],
+      "crop_yx": [
+        4542,
+        3946
+      ],
+      "pair": [
+        7,
+        3
+      ],
+      "windows": [
+        {
+          "origin_zyx": [
+            6728,
+            4524,
+            3944
+          ],
+          "input_sha256": "447dd5f4b410c948f474a8bfbce0023a9592d3171091f03bca5de6be52b2e286",
+          "phase_at_points": [
+            1.0010905265808105,
+            -0.037248603999614716
+          ],
+          "abs_phase_delta": 1.0383391380310059
+        },
+        {
+          "origin_zyx": [
+            6708,
+            4500,
+            3960
+          ],
+          "input_sha256": "bdcd8974b568d21e8274b74563909399ddcb259eb0e07bbb600c0c209714e43f",
+          "phase_at_points": [
+            -0.013226229697465897,
+            -1.025383710861206
+          ],
+          "abs_phase_delta": 1.0121574401855469
+        },
+        {
+          "origin_zyx": [
+            6748,
+            4548,
+            3928
+          ],
+          "input_sha256": "9483481befa2bd8027a506e8ab043aaa268fbfb481ce2d89eb77e34f40082242",
+          "phase_at_points": [
+            2.9761602878570557,
+            1.0022122859954834
+          ],
+          "abs_phase_delta": 1.9739480018615723
+        },
+        {
+          "origin_zyx": [
+            6744,
+            4504,
+            3924
+          ],
+          "input_sha256": "35865af2a4da47fe28d587babcbed575f764aeffa73301197f32685427c9787e",
+          "phase_at_points": [
+            0.013428308069705963,
+            -2.022953510284424
+          ],
+          "abs_phase_delta": 2.036381721496582
+        },
+        {
+          "origin_zyx": [
+            6712,
+            4544,
+            3964
+          ],
+          "input_sha256": "8cc2a9e4d8eb242045a7bab466fc07eedd20921ebdab2123c6f712600b8ec8c0",
+          "phase_at_points": [
+            2.9797048568725586,
+            1.9680612087249756
+          ],
+          "abs_phase_delta": 1.011643648147583
+        },
+        {
+          "origin_zyx": [
+            6720,
+            4538,
+            3920
+          ],
+          "input_sha256": "814baefcbadccd4eb69fd3ebd5558ad73e6787d0e41df02936d7039db19534f5",
+          "phase_at_points": [
+            2.995908737182617,
+            0.9861502051353455
+          ],
+          "abs_phase_delta": 2.009758472442627
+        },
+        {
+          "origin_zyx": [
+            6736,
+            4510,
+            3968
+          ],
+          "input_sha256": "694a7a03410503eb2d821909986a30d11ac200d161b42679f4d8baae2ee16f81",
+          "phase_at_points": [
+            0.9825052618980408,
+            -0.006414435803890228
+          ],
+          "abs_phase_delta": 0.9889196753501892
+        },
+        {
+          "origin_zyx": [
+            6728,
+            4500,
+            3944
+          ],
+          "input_sha256": "ff466253dfa15c2fb26abf3642f88012216e9af862a504fc0bd06ad4324eae47",
+          "phase_at_points": [
+            0.005767956376075745,
+            -1.0260688066482544
+          ],
+          "abs_phase_delta": 1.031836748123169
+        },
+        {
+          "origin_zyx": [
+            6728,
+            4548,
+            3944
+          ],
+          "input_sha256": "438c06c58c980395d085d6e973a8598c9cd43aa01d6f367f2ba77f66cfe3747d",
+          "phase_at_points": [
+            3.9670352935791016,
+            2.024423122406006
+          ],
+          "abs_phase_delta": 1.9426121711730957
+        }
+      ]
+    },
+    {
+      "id": 187,
+      "kind": "disagreement",
+      "origin_zyx": [
+        5420,
+        3100,
+        4260
+      ],
+      "cube_sha256": "001b3983cf76bdaa970d82d0d50d3ee1508b09ccf9d7b94d8921a512476450a4",
+      "points_zyx": [
+        [
+          5526.5,
+          3232.5,
+          4360.5
+        ],
+        [
+          5526.5,
+          3246.5,
+          4360.5
+        ]
+      ],
+      "crop_yx": [
+        3174,
+        4318
+      ],
+      "pair": [
+        2,
+        6
+      ],
+      "windows": [
+        {
+          "origin_zyx": [
+            5452,
+            3132,
+            4292
+          ],
+          "input_sha256": "e4c2ab8fe9b67ce304ee767da194fff9c5c13a5c68288abd9cc695e84f4d5336",
+          "phase_at_points": [
+            -0.020834028720855713,
+            0.9943779110908508
+          ],
+          "abs_phase_delta": 1.0152119398117065
+        },
+        {
+          "origin_zyx": [
+            5432,
+            3108,
+            4308
+          ],
+          "input_sha256": "d1b4e695929fdca86e01d219b4f7646885aea34a28e1873d6b96f045e8e7df41",
+          "phase_at_points": [
+            1.0158624649047852,
+            2.9729390144348145
+          ],
+          "abs_phase_delta": 1.9570765495300293
+        },
+        {
+          "origin_zyx": [
+            5472,
+            3156,
+            4276
+          ],
+          "input_sha256": "76e0988a7000d84c58fd3616d6c22fc6c4b6878a0b178e9cf27368c1c86dee0c",
+          "phase_at_points": [
+            -1.009710669517517,
+            0.006552413105964661
+          ],
+          "abs_phase_delta": 1.0162631273269653
+        },
+        {
+          "origin_zyx": [
+            5468,
+            3112,
+            4272
+          ],
+          "input_sha256": "0aed2ce478297ee378e525e76dda4a4138b56dcdca9badcae06f5c4d2cf4fb52",
+          "phase_at_points": [
+            1.0034583806991577,
+            3.0001304149627686
+          ],
+          "abs_phase_delta": 1.9966720342636108
+        },
+        {
+          "origin_zyx": [
+            5436,
+            3152,
+            4312
+          ],
+          "input_sha256": "cec60cc0c139d7b5d906ec07a53c1a6f3fca1413bacbe6735a7b74bfcfdac73e",
+          "phase_at_points": [
+            -1.9906293153762817,
+            0.028976887464523315
+          ],
+          "abs_phase_delta": 2.019606113433838
+        },
+        {
+          "origin_zyx": [
+            5444,
+            3146,
+            4268
+          ],
+          "input_sha256": "6c5477c97d5ad212abac52419a9beb11c12ac624adfdd02aa5636bffb74fb241",
+          "phase_at_points": [
+            -0.03786807507276535,
+            0.9924018979072571
+          ],
+          "abs_phase_delta": 1.030269980430603
+        },
+        {
+          "origin_zyx": [
+            5460,
+            3118,
+            4316
+          ],
+          "input_sha256": "d849bda5415a63ddfd33911961a5b97947395e73f4dc4cd75ba0e52737d082aa",
+          "phase_at_points": [
+            0.00945235788822174,
+            1.965906023979187
+          ],
+          "abs_phase_delta": 1.9564536809921265
+        },
+        {
+          "origin_zyx": [
+            5452,
+            3108,
+            4292
+          ],
+          "input_sha256": "3ecc5b88639f791457a64698cfa29d82d5032c95857903e6dab142c72283e57e",
+          "phase_at_points": [
+            0.9849214553833008,
+            2.979912519454956
+          ],
+          "abs_phase_delta": 1.9949910640716553
+        },
+        {
+          "origin_zyx": [
+            5452,
+            3156,
+            4292
+          ],
+          "input_sha256": "f159fb007931efdd2faa8e3f7ad4bd6aae9177353d563531d989ee76c44fb1ec",
+          "phase_at_points": [
+            -2.0054147243499756,
+            -0.9937223196029663
+          ],
+          "abs_phase_delta": 1.0116924047470093
+        }
+      ]
+    },
+    {
+      "id": 131,
+      "kind": "disagreement",
+      "origin_zyx": [
+        2752,
+        3448,
+        4260
+      ],
+      "cube_sha256": "419ec645ec3a57a9bcaa23828295e56aa2e56c4319e23954cfa2f56a5874fc4a",
+      "points_zyx": [
+        [
+          2888.5,
+          3568.5,
+          4358.5
+        ],
+        [
+          2888.5,
+          3592.5,
+          4358.5
+        ]
+      ],
+      "crop_yx": [
+        3516,
+        4294
+      ],
+      "pair": [
+        7,
+        5
+      ],
+      "windows": [
+        {
+          "origin_zyx": [
+            2784,
+            3480,
+            4292
+          ],
+          "input_sha256": "7a451d47b0a7552ea5200bfff3c9d27222632e94252fec07bcca03d7b8688fed",
+          "phase_at_points": [
+            -0.9938792586326599,
+            0.0015448927879333496
+          ],
+          "abs_phase_delta": 0.9954241514205933
+        },
+        {
+          "origin_zyx": [
+            2764,
+            3456,
+            4308
+          ],
+          "input_sha256": "283c309e8beb561649ac2abdfb94ea78de7ca42322a9c8546e3b794dfa3d6c18",
+          "phase_at_points": [
+            -0.017127402126789093,
+            2.0115926265716553
+          ],
+          "abs_phase_delta": 2.0287201404571533
+        },
+        {
+          "origin_zyx": [
+            2804,
+            3504,
+            4276
+          ],
+          "input_sha256": "3f6ddbf1937dc7fb521b8e3eaaf371adde7e066090c1a3bcdf4cb856b4d27e28",
+          "phase_at_points": [
+            -3.0074312686920166,
+            -0.9972463846206665
+          ],
+          "abs_phase_delta": 2.0101847648620605
+        },
+        {
+          "origin_zyx": [
+            2800,
+            3460,
+            4272
+          ],
+          "input_sha256": "239d469f4162c5c0478133e7ba8d47651064ff841b5572176feeb4341bf81e63",
+          "phase_at_points": [
+            -0.014471612870693207,
+            1.982712984085083
+          ],
+          "abs_phase_delta": 1.9971846342086792
+        },
+        {
+          "origin_zyx": [
+            2768,
+            3500,
+            4312
+          ],
+          "input_sha256": "b83c9a7dc7481b597d3380e493fa6e2ec999fbb67a7aa81334cfc24945f9fb66",
+          "phase_at_points": [
+            -3.008859872817993,
+            -1.0282217264175415
+          ],
+          "abs_phase_delta": 1.9806381464004517
+        },
+        {
+          "origin_zyx": [
+            2776,
+            3494,
+            4268
+          ],
+          "input_sha256": "c8ede3f26630b2d8497951d17e0c2540baba3311b4231caef1479f1db4e410e8",
+          "phase_at_points": [
+            -2.0104711055755615,
+            0.0102708600461483
+          ],
+          "abs_phase_delta": 2.0207419395446777
+        },
+        {
+          "origin_zyx": [
+            2792,
+            3466,
+            4316
+          ],
+          "input_sha256": "670c006749e75dae446dde6a7e414304c5fe84934af1579b6015a4cd9383d7e2",
+          "phase_at_points": [
+            -1.0356004238128662,
+            -0.00446106493473053
+          ],
+          "abs_phase_delta": 1.0311393737792969
+        },
+        {
+          "origin_zyx": [
+            2784,
+            3456,
+            4292
+          ],
+          "input_sha256": "973860f9df96b2132e1c27178cf1cab0038f94a51f19d5e852c3f37288e786d0",
+          "phase_at_points": [
+            0.00624493882060051,
+            1.0033140182495117
+          ],
+          "abs_phase_delta": 0.9970690608024597
+        },
+        {
+          "origin_zyx": [
+            2784,
+            3504,
+            4292
+          ],
+          "input_sha256": "de3d740b095c2b71bf02235dabf59c035754ec9b24799e0e13beb2103fd9ba1a",
+          "phase_at_points": [
+            -2.992577314376831,
+            -2.003838062286377
+          ],
+          "abs_phase_delta": 0.9887392520904541
+        }
+      ]
+    },
+    {
+      "id": 203,
+      "kind": "disagreement",
+      "origin_zyx": [
+        4376,
+        5188,
+        2520
+      ],
+      "cube_sha256": "5676058e05e2b383c265182cdb1442d62ec6189e40a8eee7dc376c8dddab82e9",
+      "points_zyx": [
+        [
+          4484.5,
+          5322.5,
+          2630.5
+        ],
+        [
+          4484.5,
+          5338.5,
+          2630.5
+        ]
+      ],
+      "crop_yx": [
+        5258,
+        2570
+      ],
+      "pair": [
+        0,
+        1
+      ],
+      "windows": [
+        {
+          "origin_zyx": [
+            4388,
+            5196,
+            2568
+          ],
+          "input_sha256": "f9b1eae8e8c53546fc6515fd29cf262d235864eb5835e9ba041d6bb4407d1aa5",
+          "phase_at_points": [
+            -1.990478277206421,
+            -2.9822399616241455
+          ],
+          "abs_phase_delta": 0.9917616844177246
+        },
+        {
+          "origin_zyx": [
+            4428,
+            5244,
+            2536
+          ],
+          "input_sha256": "37bc0aea5e7e1f7997eab502f1b235f4a24f9355aab21ac231f1009524b7feaa",
+          "phase_at_points": [
+            1.9893238544464111,
+            -0.005339235067367554
+          ],
+          "abs_phase_delta": 1.994663119316101
+        }
+      ]
+    },
+    {
+      "id": 233,
+      "kind": "disagreement",
+      "origin_zyx": [
+        6232,
+        4376,
+        1128
+      ],
+      "cube_sha256": "4e20cae2f8a78ae3ce8b1592187c70b1e0d856e0254bb5dd6d4e3e8bb2c870dc",
+      "points_zyx": [
+        [
+          6384.5,
+          4496.5,
+          1236.5
+        ],
+        [
+          6384.5,
+          4496.5,
+          1258.5
+        ]
+      ],
+      "crop_yx": [
+        4432,
+        1186
+      ],
+      "pair": [
+        1,
+        0
+      ],
+      "windows": [
+        {
+          "origin_zyx": [
+            6244,
+            4424,
+            1136
+          ],
+          "input_sha256": "23e184affba1d615b79ba45ec17cf6598d35372e21f80256f1c6f8417f74665f",
+          "phase_at_points": [
+            -0.9878766536712646,
+            1.0008395910263062
+          ],
+          "abs_phase_delta": 1.9887162446975708
+        },
+        {
+          "origin_zyx": [
+            6284,
+            4392,
+            1184
+          ],
+          "input_sha256": "20696a2f08f86b8afbe857aa67527e839f391edc1412714792a782e7ea4827d2",
+          "phase_at_points": [
+            -1.9827289581298828,
+            -0.9736653566360474
+          ],
+          "abs_phase_delta": 1.0090636014938354
+        }
+      ]
+    },
+    {
+      "id": 231,
+      "kind": "disagreement",
+      "origin_zyx": [
+        11800,
+        2172,
+        3564
+      ],
+      "cube_sha256": "7a24028ecd1ee20e1cc01480984b6016ea1816e22a7dab8f734a2ba9d5119a19",
+      "points_zyx": [
+        [
+          11956.5,
+          2292.5,
+          3684.5
+        ],
+        [
+          11956.5,
+          2314.5,
+          3684.5
+        ]
+      ],
+      "crop_yx": [
+        2238,
+        3620
+      ],
+      "pair": [
+        0,
+        4
+      ],
+      "windows": [
+        {
+          "origin_zyx": [
+            11832,
+            2204,
+            3596
+          ],
+          "input_sha256": "527d61dd23bfe4f9e297ceabcdbb838595b2d347c689cb013a2058aaf3adb07b",
+          "phase_at_points": [
+            0.02826472744345665,
+            1.0243569612503052
+          ],
+          "abs_phase_delta": 0.9960922598838806
+        },
+        {
+          "origin_zyx": [
+            11812,
+            2180,
+            3612
+          ],
+          "input_sha256": "0511a96c57a66b8809f58fa9c68237f9ac5c7057fb94d9dbe7ba558712ab2f5c",
+          "phase_at_points": [
+            2.024554491043091,
+            3.0201292037963867
+          ],
+          "abs_phase_delta": 0.9955747127532959
+        },
+        {
+          "origin_zyx": [
+            11852,
+            2228,
+            3580
+          ],
+          "input_sha256": "0149f226b6357eecdeb3747dd87749fbcc02ac6a8dfe17d4053053c8817cea86",
+          "phase_at_points": [
+            -1.9653675556182861,
+            -0.9630022048950195
+          ],
+          "abs_phase_delta": 1.0023653507232666
+        },
+        {
+          "origin_zyx": [
+            11848,
+            2184,
+            3576
+          ],
+          "input_sha256": "c951b33ae836ca46e11a393c3e768c9588f5e67ea8b4531418cbf4e1cc8a2ab8",
+          "phase_at_points": [
+            0.9923142194747925,
+            2.9860665798187256
+          ],
+          "abs_phase_delta": 1.993752360343933
+        },
+        {
+          "origin_zyx": [
+            11816,
+            2224,
+            3616
+          ],
+          "input_sha256": "d0b81e10348e3d32cadff9ded5f81aa6b10636df89e6620a748ceb091d6d26cb",
+          "phase_at_points": [
+            -0.9754750728607178,
+            1.0145083665847778
+          ],
+          "abs_phase_delta": 1.9899834394454956
+        }
+      ]
+    },
+    {
+      "id": 112,
+      "kind": "disagreement",
+      "origin_zyx": [
+        7392,
+        4608,
+        3680
+      ],
+      "cube_sha256": "205587d64890f95b98193be1b6905a98942eadf6c9fa47dcd0e30f7fc5d67f2b",
+      "points_zyx": [
+        [
+          7534.5,
+          4738.5,
+          3820.5
+        ],
+        [
+          7534.5,
+          4760.5,
+          3820.5
+        ]
+      ],
+      "crop_yx": [
+        4682,
+        3754
+      ],
+      "pair": [
+        3,
+        2
+      ],
+      "windows": [
+        {
+          "origin_zyx": [
+            7424,
+            4640,
+            3712
+          ],
+          "input_sha256": "a834dacd0a75097e8768b2d78e7ca6ebd3907666f7e3d444337ccd5c6cd35a7c",
+          "phase_at_points": [
+            -0.000821724534034729,
+            -1.0082184076309204
+          ],
+          "abs_phase_delta": 1.0073966979980469
+        },
+        {
+          "origin_zyx": [
+            7404,
+            4616,
+            3728
+          ],
+          "input_sha256": "e531efe597ca6516c3e7b7ae6e21c260eb2110bc9b80996fbe2b2bf8479a0d33",
+          "phase_at_points": [
+            -1.0213603973388672,
+            -2.995429039001465
+          ],
+          "abs_phase_delta": 1.9740686416625977
+        },
+        {
+          "origin_zyx": [
+            7444,
+            4664,
+            3696
+          ],
+          "input_sha256": "d8f4de1f25b82e8f993e47664582736496b1e0798650ba3507be616c03668290",
+          "phase_at_points": [
+            1.0066689252853394,
+            -0.9998098611831665
+          ],
+          "abs_phase_delta": 2.006478786468506
+        },
+        {
+          "origin_zyx": [
+            7440,
+            4620,
+            3692
+          ],
+          "input_sha256": "1c506a2c2013740281c7d2ee3de3300cbc385cf8aac2aeedc8a082da202cc122",
+          "phase_at_points": [
+            -1.9843413829803467,
+            -3.015122890472412
+          ],
+          "abs_phase_delta": 1.0307815074920654
+        },
+        {
+          "origin_zyx": [
+            7408,
+            4660,
+            3732
+          ],
+          "input_sha256": "277f775e292a87a1dd4424df32006333dd7682cced74e6b95d9507195817b783",
+          "phase_at_points": [
+            1.9860512018203735,
+            0.004352666437625885
+          ],
+          "abs_phase_delta": 1.9816985130310059
+        }
+      ]
+    },
+    {
+      "id": 143,
+      "kind": "disagreement",
+      "origin_zyx": [
+        4608,
+        4956,
+        3332
+      ],
+      "cube_sha256": "ccd6a58b300460848d5ecf3c6dedf03b85c36be0901d60a9d0b9bce2a2e62fbb",
+      "points_zyx": [
+        [
+          4710.5,
+          5072.5,
+          3464.5
+        ],
+        [
+          4710.5,
+          5092.5,
+          3464.5
+        ]
+      ],
+      "crop_yx": [
+        5018,
+        3400
+      ],
+      "pair": [
+        0,
+        1
+      ],
+      "windows": [
+        {
+          "origin_zyx": [
+            4620,
+            4964,
+            3380
+          ],
+          "input_sha256": "7949ed0474e01672ef3f379351be8859b459bacbf5eee677a5937596fc9ba41f",
+          "phase_at_points": [
+            0.006347328424453735,
+            -1.033848524093628
+          ],
+          "abs_phase_delta": 1.0401958227157593
+        },
+        {
+          "origin_zyx": [
+            4660,
+            5012,
+            3348
+          ],
+          "input_sha256": "518b1f5ab0784b65c0e5691778711baf96227affac5b7b06d5baf3e3b90a83e2",
+          "phase_at_points": [
+            2.964871406555176,
+            0.999301016330719
+          ],
+          "abs_phase_delta": 1.9655704498291016
+        }
+      ]
+    },
+    {
+      "id": 150,
+      "kind": "disagreement",
+      "origin_zyx": [
+        3680,
+        5188,
+        2636
+      ],
+      "cube_sha256": "eac0d11b221f49f90a92c4286fb612ecd9ae214cce1748615babe51fe271e0d0",
+      "points_zyx": [
+        [
+          3788.5,
+          5318.5,
+          2752.5
+        ],
+        [
+          3788.5,
+          5336.5,
+          2752.5
+        ]
+      ],
+      "crop_yx": [
+        5258,
+        2688
+      ],
+      "pair": [
+        0,
+        1
+      ],
+      "windows": [
+        {
+          "origin_zyx": [
+            3692,
+            5196,
+            2684
+          ],
+          "input_sha256": "96cdd177888766edbb92eca50b4fef87a862196d330569b9812c42918bc60b05",
+          "phase_at_points": [
+            -1.9808392524719238,
+            -2.990772008895874
+          ],
+          "abs_phase_delta": 1.0099327564239502
+        },
+        {
+          "origin_zyx": [
+            3732,
+            5244,
+            2652
+          ],
+          "input_sha256": "7199ff8c3af5ea067837dc812fa733113ee37d2ea75f0cb82881e929c4438493",
+          "phase_at_points": [
+            1.9965534210205078,
+            0.005892444401979446
+          ],
+          "abs_phase_delta": 1.9906610250473022
+        }
+      ]
+    },
+    {
+      "id": 162,
+      "kind": "comparison",
+      "origin_zyx": [
+        3100,
+        3332,
+        4028
+      ],
+      "cube_sha256": "e58930d50337af27e1735961935fbd8fff044c83b05fa32660acc16f77987965",
+      "points_zyx": [
+        [
+          3256.5,
+          3444.5,
+          4148.5
+        ],
+        [
+          3256.5,
+          3456.5,
+          4148.5
+        ]
+      ],
+      "crop_yx": [
+        3390,
+        4084
+      ],
+      "pair": [
+        1,
+        0
+      ],
+      "windows": [
+        {
+          "origin_zyx": [
+            3112,
+            3340,
+            4076
+          ],
+          "input_sha256": "c53c2629a30e6ec8f1ce192e9814b945de170a62ad30295564386f992368f348",
+          "phase_at_points": [
+            0.0022756378166377544,
+            1.0051941871643066
+          ],
+          "abs_phase_delta": 1.0029186010360718
+        },
+        {
+          "origin_zyx": [
+            3152,
+            3388,
+            4044
+          ],
+          "input_sha256": "a59560499fde69459d6d5bc9f83ea65101f72f74594275537fa2a07d6ef4ca46",
+          "phase_at_points": [
+            -1.9999167919158936,
+            -1.000081181526184
+          ],
+          "abs_phase_delta": 0.9998356103897095
+        }
+      ]
+    },
+    {
+      "id": 278,
+      "kind": "comparison",
+      "origin_zyx": [
+        4956,
+        4144,
+        1244
+      ],
+      "cube_sha256": "ec9e98e593370cfe4ebeafb8e9a93dbd39b0ad95a1207f9e1edf2bd3f940060c",
+      "points_zyx": [
+        [
+          5098.5,
+          4270.5,
+          1362.5
+        ],
+        [
+          5098.5,
+          4270.5,
+          1372.5
+        ]
+      ],
+      "crop_yx": [
+        4206,
+        1302
+      ],
+      "pair": [
+        0,
+        1
+      ],
+      "windows": [
+        {
+          "origin_zyx": [
+            4968,
+            4192,
+            1252
+          ],
+          "input_sha256": "a44224b06a1d60d4fa79cd3913dca71210071254e20263b32bb088b79952d0ba",
+          "phase_at_points": [
+            1.019850492477417,
+            2.0086374282836914
+          ],
+          "abs_phase_delta": 0.9887869358062744
+        },
+        {
+          "origin_zyx": [
+            5008,
+            4160,
+            1300
+          ],
+          "input_sha256": "22f89a528972aac3cec3f473aa3002ad0aede153783612589becabae7e4430ab",
+          "phase_at_points": [
+            -0.9920284152030945,
+            0.0026259832084178925
+          ],
+          "abs_phase_delta": 0.9946544170379639
+        }
+      ]
+    }
+  ]
+}

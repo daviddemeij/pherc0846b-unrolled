@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WSM v3 · PHerc. 0846B</title>
+<meta name="description" content="Nine places where WSM v3 changes its winding count when the input window shifts, plus two comparisons.">
+<meta property="og:image" content="https://daviddemeij.github.io/pherc0846b-unrolled/wsm-v3/187.png">
+<meta property="og:title" content="One winding or two? WSM v3 on PHerc. 0846B">
+<meta property="og:description" content="Same CT, different input windows. Nine disagreements and two comparisons with coordinates for review.">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px 18px;max-width:1064px;background:#101114;color:#eee;font:16px/1.45 system-ui,sans-serif}
+header,nav,footer,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.line{justify-content:space-between}
+header,footer,.line,p,summary{color:#b6bcc6}
+header,footer,.line,summary,details{font-size:14px}
+a{color:#b4d7ff;text-underline-offset:3px}
+h1{font-size:clamp(23px,4vw,32px);line-height:1.2;letter-spacing:-.03em;margin:22px 0 6px}
+p{margin:6px 0 18px}
+button,select{color:inherit;background:#21242a;font:inherit;border:1px solid #444852;border-radius:6px;padding:7px 12px;cursor:pointer}
+select{max-width:100%}
+button[aria-pressed=true]{color:#fff;background:#354861;border-color:#94b4d4}
+button:hover,select:hover{border-color:white}
+nav{gap:7px;font-size:14px}
+#ct{margin-left:auto}
+#pair{display:flex;gap:4px;margin:12px 0 8px}
+article{flex:1}
+h2{font-size:15px;font-weight:500;display:flex;gap:12px;margin:0 0 6px;color:#c6cbd3}
+strong{color:#fff;font-variant-numeric:tabular-nums}
+.crop{position:relative;overflow:hidden;aspect-ratio:1;background:#000}
+img{position:absolute;height:100%;left:0;top:0}
+article+article .overlay{right:0;left:auto}
+.raw,.plain .overlay{visibility:hidden}
+.plain .raw{visibility:visible}
+i{display:none;position:absolute;width:3.1%;aspect-ratio:1;border:2px solid white;box-shadow:0 0 0 1.5px #111,inset 0 0 0 1px #111;border-radius:50%;transform:translate(-50%,-50%)}
+.mark i{display:block}
+details{margin:18px 0;overflow-wrap:anywhere}
+summary{cursor:pointer;color:#dfe3ea}
+code{font-size:13px;color:#d2dfec}
+footer{border-top:1px solid #30343a;padding-top:14px;font-size:13px}
+@media(max-width:680px){
+body{padding:14px}#pair{display:grid;gap:12px}#ct{margin-left:0}nav{gap:6px}
+button,select{padding:6px 8px}p{font-size:14px}h1{margin-top:16px}.line{gap:5px}}
+</style>
+<header><span>PHerc. 0846B &nbsp; / &nbsp; WSM v3</span><a href="https://github.com/daviddemeij/pherc0846b-unrolled/tree/main/wsm-v3">Reproduce on GitHub ↗</a></header>
+<h1>One winding or two?</h1>
+<p>Same CT, two shifted windows. Colored lines trace predicted windings. The rings mark the same two points.</p>
+<nav aria-label="Review cases">
+<button id="prev" aria-label="Previous case">←</button><select id="cases" aria-label="Case"></select><button id="next" aria-label="Next case">→</button>
+<button id="ct" aria-pressed="false">CT only</button><button id="points" aria-pressed="true">Show points</button>
+</nav>
+<div id="pair" class="mark" aria-live="polite">
+<article><h2>Window A <strong></strong></h2><div class="crop"><img class="overlay" alt="First phase prediction"><img class="raw" alt="Grayscale CT"><i></i><i></i></div></article>
+<article><h2>Window B <strong></strong></h2><div class="crop"><img class="overlay" alt="Second phase prediction"><img class="raw" alt="Grayscale CT"><i></i><i></i></div></article>
+</div>
+<div class="line"><span id="votes"></span><a id="png" href="187.png">Open paired PNG ↗</a></div>
+<details><summary>Scan coordinates and model inputs</summary>
+<p id="info"></p>
+<p>The count is the absolute phase difference between the rings. Cyan marks the integer nearest the first point. Colors count from there toward the second point and repeat after ten levels. They have no global winding ID.</p>
+<a href="cases.json">All coordinates and measurements (JSON)</a> · <a href="fetch.py" download>Fetch CT cubes (Python)</a>
+</details>
+<footer><span>9 disagreements · 2 comparisons · Selected for review, no verified labels</span><span><a href="https://scrollprize.org/data">CT by Giorgio Angelotti et al.</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></span></footer>
+<script src="review.js"></script>
+</html>
