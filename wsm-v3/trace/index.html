@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trace a sheet · WSM v3 · PHerc. 0846B</title>
+  <meta
+    property="og:image"
+    content="https://daviddemeij.github.io/pherc0846b-unrolled/wsm-v3/trace/example.png"
+  />
+  <meta
+    property="og:title"
+    content="Did WSM v3 miss this sheet? · PHerc. 0846B"
+  />
+  <meta
+    property="og:description"
+    content="Follow the bright strip through 17 CT slices. Compare WSM phase and band predictions with editable centerlines."
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 20px;
+      max-width: 1380px;
+      background: #101215;
+      color: #f2f4f6;
+      font:
+        15px/1.45 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row,
+    footer,
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header,
+    footer,
+    .title {
+      justify-content: space-between;
+    }
+    header,
+    footer,
+    small,
+    p,
+    summary {
+      color: #b4bdc8;
+    }
+    header,
+    small,
+    summary,
+    footer {
+      font-size: 14px;
+    }
+    a {
+      color: #a7d7ff;
+      text-underline-offset: 3px;
+    }
+    h1 {
+      font-size: clamp(23px, 3vw, 32px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin: 0;
+    }
+    .title {
+      margin: 22px 0 8px;
+    }
+    p {
+      margin: 6px 0 15px;
+    }
+    button,
+    select {
+      background: #24292f;
+      color: inherit;
+      font: inherit;
+      border: 1px solid #444d57;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      border-color: #5cdfe1;
+      color: #87edef;
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    button:hover:enabled,
+    select:hover {
+      border-color: white;
+    }
+    #accept {
+      background: #83e5da;
+      color: #102827;
+      font-weight: 600;
+      border-color: transparent;
+    }
+    nav {
+      margin: 14px 0;
+      font-size: 14px;
+    }
+    #slice {
+      flex: 1;
+      min-width: 100px;
+      accent-color: #79dcd3;
+    }
+    output,
+    strong {
+      font-variant-numeric: tabular-nums;
+    }
+    #views {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    h2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 16px;
+      margin: 0 0 7px;
+      height: 32px;
+    }
+    h2 button {
+      font-size: 13px;
+      font-weight: 450;
+      padding: 4px 8px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: black;
+    }
+    #edit {
+      touch-action: none;
+      cursor: crosshair;
+    }
+    #tools {
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    #progress {
+      margin-right: auto;
+    }
+    #track {
+      display: flex;
+      gap: 3px;
+      margin: 10px 0 4px;
+    }
+    #track button {
+      flex: 1;
+      padding: 2px 0;
+      border-radius: 3px;
+      font-size: 12px;
+      color: #aab5bf;
+    }
+    #track .ok {
+      background: #18584f;
+      color: white;
+    }
+    #track .skip {
+      background: #6e4924;
+      color: white;
+    }
+    #track .current {
+      outline: 2px solid #fff;
+      outline-offset: 1px;
+      color: white;
+    }
+    summary {
+      cursor: pointer;
+      color: #c3d6e8;
+    }
+    details {
+      margin: 14px 0;
+      max-width: 960px;
+    }
+    footer {
+      border-top: 1px solid #333941;
+      padding-top: 12px;
+      font-size: 13px;
+    }
+    #key {
+      color: #71e9e9;
+    }
+    #warning {
+      color: #ffcb84;
+    }
+    @media (max-width: 850px) {
+      #views {
+        grid-template-columns: 1fr 1fr;
+      }
+      #views article:last-child {
+        grid-column: 1/-1;
+        width: min(100%, 520px);
+        justify-self: center;
+      }
+      h2 {
+        font-size: 14px;
+      }
+      small {
+        font-size: 12px;
+      }
+      body {
+        padding: 12px;
+      }
+      nav {
+        gap: 6px;
+      }
+      button,
+      select {
+        padding: 6px 8px;
+      }
+    }
+    @media (max-width: 560px) {
+      h2 small {
+        display: none;
+      }
+      #views {
+        gap: 6px;
+      }
+      #tools {
+        gap: 6px;
+      }
+      #tools button {
+        font-size: 13px;
+      }
+      #progress {
+        width: 100%;
+      }
+      #depth {
+        display: flex;
+        width: 100%;
+      }
+      #track {
+        position: sticky;
+        bottom: 0;
+        background: #101215;
+        padding: 6px 0;
+      }
+      header {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <header>
+    <span
+      >PHerc. 0846B &nbsp; / &nbsp; WSM v3 &nbsp; / &nbsp; Surface review</span
+    ><a
+      href="https://github.com/daviddemeij/pherc0846b-unrolled/tree/main/wsm-v3/trace"
+      >Data &amp; export guide ↗</a
+    >
+  </header>
+  <main>
+    <div class="title">
+      <h1 id="question">Did WSM miss this sheet?</h1>
+      <select id="cases" aria-label="Patch"></select>
+    </div>
+    <p id="lead">Loading scan and predictions…</p>
+    <nav aria-label="Slice controls">
+      <button id="prev" aria-label="Previous slice">←</button
+      ><output id="z"></output
+      ><button id="next" aria-label="Next slice">→</button>
+      <input
+        id="slice"
+        type="range"
+        min="0"
+        max="16"
+        value="8"
+        aria-label="CT slice"
+      />
+      <button id="play">Play slices</button
+      ><button id="shift" aria-pressed="false">Shift window</button
+      ><button id="ghost" aria-pressed="false">Compare lines</button>
+    </nav>
+    <div id="views">
+      <article>
+        <h2>CT scan</h2>
+        <canvas
+          width="640"
+          height="640"
+          id="raw"
+          aria-label="CT slice"
+        ></canvas>
+      </article>
+      <article>
+        <h2>
+          <span id="model">WSM phase</span>
+          <button id="toggle">Show band</button>
+        </h2>
+        <canvas
+          width="640"
+          height="640"
+          id="pred"
+          aria-label="Model prediction"
+        ></canvas>
+      </article>
+      <article>
+        <h2>
+          <span id="key">Proposed trace</span> <small>Drag to correct</small>
+        </h2>
+        <canvas
+          width="640"
+          height="640"
+          id="edit"
+          aria-label="Drag to edit the centerline"
+        ></canvas>
+      </article>
+    </div>
+    <div id="track" aria-label="Slice review status"></div>
+    <div class="row" id="tools">
+      <span id="progress"></span>
+      <button id="undo">Undo</button><button id="reset">Reset slice</button>
+      <button id="reject">Uncertain</button
+      ><button id="accept">Approve slice →</button
+      ><button id="save">Export review</button>
+    </div>
+    <p id="warning" role="status"></p>
+    <p>
+      Trace the middle of the bright strip between the dark gaps. Drag across
+      the cyan line to redraw it. Approve only where you can follow the same
+      sheet in 3D. Mark a split, tear or unclear slice uncertain.
+    </p>
+    <details>
+      <summary>Evidence, coordinates and export</summary>
+      <p id="evidence"></p>
+      <p id="where"></p>
+      <p>
+        Colored lines mark integer WSM phase levels before stitching. Band mode
+        shows the separate surface prediction from black (0) to white (1). The
+        cyan line starts as a CT-based suggestion. It may follow a fiber bundle
+        or a split layer.
+      </p>
+      <p>
+        Green slices are approved. Amber slices remain uncertain. Edits are
+        saved in this browser when storage is available. Export downloads one
+        local JSON for this patch. Nothing is submitted. The
+        <a
+          href="https://github.com/daviddemeij/pherc0846b-unrolled/tree/main/wsm-v3/trace"
+          >converter</a
+        >
+        only writes a TIFXYZ surface when you have approved all 17 slices.
+        Winding ID stays unknown.
+      </p>
+    </details>
+  </main>
+  <footer>
+    <span
+      ><a href="../">Window comparisons</a> ·
+      <a href="example.png">Example PNG</a> ·
+      <a href="patches.json">Patch data</a></span
+    ><span
+      >CT by
+      <a href="https://scrollprize.org/data">Giorgio Angelotti et al.</a> ·
+      <a href="https://creativecommons.org/licenses/by-nc/4.0/"
+        >CC BY-NC 4.0</a
+      ></span
+    >
+  </footer>
+  <script src="trace.js"></script>
+</html>

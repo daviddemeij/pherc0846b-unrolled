@@ -49,11 +49,26 @@ def build(case):
 
 SOURCE = "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0846B/volumes/20250804142305-9.362um-1.2m-113keV-masked.zarr/0/"
 if __name__ == "__main__":
-    data = json.loads(Path(__file__).with_name("cases.json").read_text())
-    cases = {c["id"]: c for c in data["cases"]}
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("ids", type=int, nargs="+", choices=list(cases))
-    for j in dict.fromkeys(parser.parse_args().ids):
+    parser.add_argument(
+        "--trace", action="store_true", help="Fetch review regions 270, 112 or 29"
+    )
+    parser.add_argument("ids", type=int, nargs="+")
+    args = parser.parse_args()
+    file = "trace/patches.json" if args.trace else "cases.json"
+    data = json.loads(Path(__file__).parent.joinpath(file).read_text())
+    cases = {}
+    for c in data["cases"]:
+        j = int(str(c["id"]).split("-")[0])
+        if j in cases:
+            if cases[j]["cube_sha256"] != c["cube_sha256"]:
+                raise ValueError("Conflicting cube definitions")
+            cases[j]["windows"].extend(c["windows"])
+        else:
+            cases[j] = c
+    if not set(args.ids).issubset(cases):
+        parser.error(f"Choose from {sorted(cases)}")
+    for j in dict.fromkeys(args.ids):
         path = Path(f"PHerc0846B-{j:03}.npy")
         ct = build(cases[j])
         with path.open("xb") as f:

@@ -1,6 +1,6 @@
 # PHerc. 0846B
 
-[Explore the full scroll](https://daviddemeij.github.io/pherc0846b-unrolled/) · [Page 1 area](https://daviddemeij.github.io/pherc0846b-unrolled/#page=1) · [Page 2 area](https://daviddemeij.github.io/pherc0846b-unrolled/#page=2) · [WSM v3 comparisons](https://daviddemeij.github.io/pherc0846b-unrolled/wsm-v3/)
+[Explore the full scroll](https://daviddemeij.github.io/pherc0846b-unrolled/) · [Page 1 area](https://daviddemeij.github.io/pherc0846b-unrolled/#page=1) · [Page 2 area](https://daviddemeij.github.io/pherc0846b-unrolled/#page=2) · [WSM v3 comparisons](https://daviddemeij.github.io/pherc0846b-unrolled/wsm-v3/) · [Review WSM traces](https://daviddemeij.github.io/pherc0846b-unrolled/wsm-v3/trace/)
 
 An experimental virtual unrolling across the full masked CT scan of a carbonised papyrus from Herculaneum. The atlas covers 110 winding labels from −64 through +45. 108 labels have at least one display sample, including 19 with fewer than 1,000. Labels identify assigned surfaces. They do not establish the number of complete physical turns.
 

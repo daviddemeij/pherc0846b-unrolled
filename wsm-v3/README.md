@@ -1,6 +1,6 @@
 # WSM v3 on PHerc. 0846B
 
-[Open the comparisons](https://daviddemeij.github.io/pherc0846b-unrolled/wsm-v3/) · [All coordinates](cases.json) · [CT download script](fetch.py)
+[Review five proposed traces](https://daviddemeij.github.io/pherc0846b-unrolled/wsm-v3/trace/) · [Open the comparisons](https://daviddemeij.github.io/pherc0846b-unrolled/wsm-v3/) · [All coordinates](cases.json) · [CT download script](fetch.py)
 
 Shifting a 192³ input window changes the predicted separation of the same two points by about one winding in nine locations. Two additional locations show agreement. These are candidates for manual tracing. **No ground truth is assigned.**
 
