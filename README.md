@@ -4,13 +4,7 @@
 
 This experimental virtual unrolling follows the surface of a carbonised papyrus from Herculaneum. It combines four offset WSM v3 grids across the full masked volume. Local adjustments to the flat map reduce stretch.
 
-Drag to pan and pinch or scroll to zoom. Click the overview strip for a long jump. **A** opens the section atlas, **←** and **→** move between sections, and **F** fits the current section. The link button copies the location, zoom and display mode.
-
-| Key | Display | What it shows |
-| --- | --- | --- |
-| 1 | CT scan | All sampled surface intensities |
-| 2 | Core only | The main surface, excluding tentative recoveries |
-| 3 | Recovery | The same CT with recovered overlaps highlighted in amber |
+Drag to pan and pinch or scroll to zoom. Click the overview strip for a long jump. **A** opens the section atlas, **←** and **→** move between sections, and **F** fits the current section. The link button copies the location and zoom.
 
 ## Reading the map
 

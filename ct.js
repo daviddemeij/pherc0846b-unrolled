@@ -10,12 +10,11 @@ const back = '#0e100f';
 const cache = new Map(), pending = new Map(), failed = new Map();
 const points = new Map();
 let info, masks, view, map, desired = new Map(), jobs = [], version = 0;
-let width, height, dpr, frame, noticeTimer, mode = 'ct', active = null;
+let width, height, dpr, frame, noticeTimer, active = null;
 const KEY = (level, x, y) => level * 10000 + x * 10 + y;
 const panelAt = x => info.panels.find(p => x < p.x + p.w) || info.panels.at(-1);
 const pixel = (v, s, n) => v * s + n / 2;
 const panelByK = k => info.panels[k - info.panels[0].k];
-const byMode = [...document.querySelectorAll('[data-mode]')];
 
 function notify(text) {
   $('notice').textContent = text;
@@ -66,16 +65,13 @@ function paint(tile, context=false) {
   const im = g.createImageData(w,h), out = im.data;
   const n = w*h;
   for (let i=0; i<n; i++) {
-    const core=buf[2*n+i], recovered=(!context && mode==='core')?0:buf[3*n+i];
+    const core=buf[2*n+i], recovered=buf[3*n+i];
     const a=core+recovered;
     if (!a) continue;
     const j=4*i;
     const ct=(core*buf[i]+recovered*buf[i+n])/a;
     const t=clamp((ct-28)*255/138,0,255);
-    const tint=(!context && mode==='show') ? recovered/a : 0;
-    out[j] = t+tint*(255-t)*.88;
-    out[j+1] = t*(1-tint*.26);
-    out[j+2] = t*(1-tint*.84);
+    out[j] = out[j+1] = out[j+2] = t;
     out[j+3] = Math.min(255,a);
   }
   g.putImageData(im,0,0);
@@ -192,17 +188,9 @@ function draw() {
   if (tile && label) {
     const i=Math.floor(py%n)*tile.w+Math.floor(px%n);
     const recovered=tile.buf[i+tile.w*tile.h];
-    label += tile.buf[i] ? '   ·   CT '+tile.buf[i] : recovered ? '   ·   recovered' : '   ·   gap';
+    label += tile.buf[i] ? '   ·   CT '+tile.buf[i] : recovered ? '   ·   CT '+recovered : '   ·   gap';
   }
   $('position').textContent = label;
-}
-
-function setMode(m) {
-  mode = m;
-  for (const btn of byMode) btn.setAttribute('aria-pressed',String(m===btn.dataset.mode));
-  $('legend').hidden = m!=='show';
-  version++;
-  requestDraw();
 }
 
 function go(k,focus=false,fit=false) {
@@ -235,7 +223,6 @@ function zoom(mult,px=width/2,py=height/2) {
 }
 
 function controls() {
-  for (const btn of byMode) btn.onclick=()=>setMode(btn.dataset.mode);
 
   $('winding').onchange=e=>go(Number(e.target.value),true);
   $('p1').onclick=()=>page(1);
@@ -255,7 +242,7 @@ function controls() {
   }
   $('atlas').onclick=gallery;
   $('share').onclick=async()=>{
-    const hash=new URLSearchParams({vmap:'4',u:Math.round(view.x),v:Math.round(view.y),s:view.z.toPrecision(5),layer:mode});
+    const hash=new URLSearchParams({vmap:'4',u:Math.round(view.x),v:Math.round(view.y),s:view.z.toPrecision(5)});
     const url=new URL(location.href);
     url.hash=hash.toString();
     history.replaceState(null,'',url);
@@ -267,7 +254,6 @@ function controls() {
     const key=e.key.toLowerCase();
     const button={arrowleft:'prev',arrowright:'next',f:'fit',a:'atlas','+':'plus','=':'plus','-':'minus'}[key];
     if (button) { e.preventDefault(); $(button).click(); }
-    else if (['1','2','3'].includes(key)) setMode(byMode[Number(key)-1].dataset.mode);
   });
   function coords(e) {
     const b=surface.getBoundingClientRect();
@@ -401,7 +387,6 @@ function restore() {
   else if (args.has('page')) page(args.get('page')==='2'?2:1);
   // The starting viewport is chosen from measured surface support.
   else view={x:52372,y:1268,z:Math.max(width/1180,height/860)};
-  setMode(current && byMode.some(b=>b.dataset.mode===args.get('layer'))?args.get('layer'):'ct');
 }
 async function start() {
   const response=await fetch('ct.json?v=608db17856');
