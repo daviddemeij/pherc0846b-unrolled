@@ -3,39 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>PHerc. 0846B · Full scroll</title>
-  <meta name="description" content="Explore the full scan of PHerc. 0846B in winding order, with CT surface detail and Reader V5 ink probabilities. An experimental reconstruction with gaps.">
-  <meta property="og:image" content="https://daviddemeij.github.io/pherc0846b-unrolled/cover.jpg?v=7402fb85">
-  <meta property="og:title" content="PHerc. 0846B · Full scroll">
+  <title>PHerc. 0846B · Four-grid CT</title>
+  <meta name="description" content="Explore the experimental four-grid CT reconstruction of PHerc. 0846B. Zoom in on the papyrus surface and inspect tentative joins.">
+  <meta property="og:image" content="https://daviddemeij.github.io/pherc0846b-unrolled/ct-cover.jpg?v=608db17856">
+  <meta property="og:title" content="PHerc. 0846B · Four-grid CT">
   <meta name="theme-color" content="#161816">
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="style.css?v=7402fb85">
-  <script defer src="viewer.js?v=7402fb85"></script>
+  <link rel="stylesheet" href="style.css?v=608db17856">
+  <script defer src="ct.js?v=608db17856"></script>
 </head>
 <body>
 <header>
-  <div class="brand"><img src="mark.svg" width="38" height="38" alt=""><div><h1>PHerc. 0846B</h1><p>Full scroll · WSM v3</p></div></div>
+  <div class="brand"><img src="mark.svg" width="38" height="38" alt=""><div><h1>PHerc. 0846B</h1><p>Four-grid CT · WSM v3</p></div></div>
   <div class="modes" role="group" aria-label="Image layer">
-    <button data-mode="ct" aria-pressed="false" title="CT surface (1)"><svg viewBox="0 0 24 24"><path d="M3 6c6-4 12 4 18 0M3 12c6-4 12 4 18 0M3 18c6-4 12 4 18 0"/></svg>CT scan</button>
-    <button data-mode="mix" aria-pressed="true" title="Predicted ink on CT (2)"><svg viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Overlay</button>
-    <button data-mode="ink" aria-pressed="false" title="Linear ink probability (3)"><svg viewBox="0 0 24 24"><path d="M12 2c-2 5-7 9-7 13a7 7 0 0 0 14 0c0-4-5-8-7-13zm-3 13q0 3 3 3"/></svg>Reader V5</button>
+    <button data-mode="ct" aria-pressed="true" title="CT surface (1)"><svg viewBox="0 0 24 24"><path d="M3 6c6-4 12 4 18 0M3 12c6-4 12 4 18 0M3 18c6-4 12 4 18 0"/></svg>CT scan</button>
+    <button data-mode="core" aria-pressed="false" title="Exclude recovered overlaps (2)"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8"/></svg>Core only</button>
+    <button data-mode="show" aria-pressed="false" title="Mark recovered overlaps in amber (3)"><svg viewBox="0 0 24 24"><path d="M12 3 2 9l10 6 10-6zM2 14l10 6 10-6M12 3v12"/></svg>Recovery</button>
   </div>
   <nav>
-    <button id="atlas" title="Browse all windings (A)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Atlas</button>
+    <button id="atlas" title="Browse all sections (A)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Atlas</button>
     <button id="share" title="Copy link to view" aria-label="Copy link to view"><svg viewBox="0 0 24 24"><path d="m9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3m-4 4-2 2a5 5 0 0 1-7-7l3-3"/></svg></button>
     <button id="info" aria-label="About this scroll" title="About and shortcuts"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5h1m-1-9v.5"/></svg></button>
   </nav>
 </header>
 <main id="stage">
-  <canvas id="surface" tabindex="0" aria-label="Unrolled papyrus. Drag to pan, scroll or pinch to zoom. Left and right arrows change windings."></canvas>
+  <canvas id="surface" tabindex="0" aria-label="Unrolled papyrus. Drag to pan, scroll or pinch to zoom. Left and right arrows change sections."></canvas>
   <div id="jump" class="float">
-    <button id="prev" title="Previous winding" aria-label="Previous winding"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
-    <label class="picker"><span id="current">Winding</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="winding" aria-label="Choose winding"></select></label>
-    <button id="next" title="Next winding" aria-label="Next winding"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button id="prev" title="Previous section" aria-label="Previous section"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+    <label class="picker"><span id="current">Section</span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg><select id="winding" aria-label="Choose section"></select></label>
+    <button id="next" title="Next section" aria-label="Next section"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
     <i></i><button id="p1">Page 1</button><button id="p2">Page 2</button>
   </div>
-  <label class="float" id="inkStrength">Ink <input type="range" min="0" max="100" step="1" value="90" aria-label="Ink opacity"><output>90%</output></label>
-  <div class="float" id="legend"><span>0</span><b></b>100% ink probability</div>
+  <div class="float" id="legend" hidden><b></b>Recovered overlaps</div>
   <div id="loading" role="status">Loading full scroll…</div>
   <div id="notice" role="status"></div>
   <div id="position"></div>
@@ -44,25 +43,25 @@
     <button id="ratio" title="View at pixel scale">100%</button>
     <button id="plus" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
     <i></i>
-    <button id="fit" title="Fit winding (F)" aria-label="Fit winding"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+    <button id="fit" title="Fit section (F)" aria-label="Fit section"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
   </div>
 </main>
-<footer><div class="caption"><strong>Full scroll</strong><span id="summary"></span><span id="hint">Dark gaps have no accepted surface · Drag to explore</span></div>
-  <div id="rail"><canvas id="strip" aria-label="Full winding range. Select a location to explore."></canvas><div id="lens"></div></div>
+<footer><div class="caption"><strong>Full scroll</strong><span id="summary"></span><span id="hint">Drag to explore · Scroll to zoom</span></div>
+  <div id="rail"><canvas id="strip" aria-label="Full scan. Select a location to explore."></canvas><div id="lens"></div></div>
   <div id="ticks"></div>
 </footer>
 <dialog id="about">
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>
   <small>VIRTUAL UNROLLING</small><h2>PHerc. 0846B</h2>
-  <p>This experimental reconstruction spans the full scan. WSM v3 assigns winding labels to surface fragments. The viewer places the fragments in order, with the top of the scan at the top of the screen.</p>
-  <p><strong>Dark gaps</strong> can mean damage, missing evidence or conflicting surfaces. Dashed lines mark winding boundaries in the map. Adjacent edges may belong to different pieces. Local stretching and misassignments remain possible.</p>
-  <p><strong>Overlay</strong> darkens the CT surface using Reader V5. <strong>Reader V5</strong> shows the linear prediction alone, with white at 100%. These are machine predictions. Page shortcuts point to approximate locations.</p>
-  <p>Drag to pan. Pinch or scroll to zoom. Use <kbd>←</kbd> <kbd>→</kbd> to step, <kbd>F</kbd> to fit a winding, <kbd>A</kbd> for the atlas and <kbd>1</kbd> – <kbd>3</kbd> for layers.</p>
-  <p class="credits">CT scan 20250804142305 · 9.362 µm per voxel. Surface samples displayed at a nominal 28.1 µm per pixel. Derived from Giorgio Angelotti et al., <a href="https://scrollprize.org/data">Vesuvius Challenge CT scans</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. <a href="https://github.com/daviddemeij/pherc0846b-unrolled">Methods and credits</a></p>
+  <p>This experimental surface covers the full masked scan. We combined four offset runs of WSM v3, fitted a flattened sheet and corrected local stretch. The 50 numbered sections divide the map into equal widths for navigation.</p>
+  <p><strong>CT scan</strong> includes tentative surface samples in overlapping areas. <strong>Core only</strong> hides them. <strong>Recovery</strong> marks them in amber. A continuous-looking patch can still jump between layers.</p>
+  <p>Dark gaps include missing CT, unresolved overlaps and damaged areas. Page shortcuts are approximate.</p>
+  <p>Drag to pan. Pinch or scroll to zoom. Use <kbd>←</kbd> <kbd>→</kbd> to step, <kbd>F</kbd> to fit a section, <kbd>A</kbd> for the atlas and <kbd>1</kbd> – <kbd>3</kbd> for layers.</p>
+  <p class="credits">CT scan 20250804142305 · 9.362 µm per voxel. Surface samples displayed at a nominal 74.9 µm per pixel. Derived from Giorgio Angelotti et al., <a href="https://scrollprize.org/data">Vesuvius Challenge and EduceLab CT scans</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. <a href="https://github.com/daviddemeij/pherc0846b-unrolled">Methods and credits</a></p>
 </dialog>
 <dialog id="gallery">
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>
-  <small>WHOLE SCAN</small><h2>Winding atlas</h2>
+  <small>WHOLE SCAN</small><h2>Section atlas</h2>
   <p id="extent"></p><div id="grid"></div>
 </dialog>
 </body></html>
