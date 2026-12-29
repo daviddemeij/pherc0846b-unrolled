@@ -2,6 +2,8 @@
 
 [Explore the full CT reconstruction](https://daviddemeij.github.io/pherc0846b-unrolled/) · [Page 1 area](https://daviddemeij.github.io/pherc0846b-unrolled/#page=1) · [Page 2 area](https://daviddemeij.github.io/pherc0846b-unrolled/#page=2)
 
+**[Download the reconstruction](https://github.com/daviddemeij/pherc0846b-unrolled/releases/tag/846b-20261229)** · [Page 1 sample, 2.43 MB](https://github.com/daviddemeij/pherc0846b-unrolled/releases/download/846b-20261229/example-page1.npz) · [File formats and crop tool](DOWNLOADS.md)
+
 This experimental virtual unrolling follows the surface of a carbonised papyrus from Herculaneum. It combines four offset WSM v3 grids across the full masked volume. Local adjustments to the flat map reduce stretch.
 
 Drag to pan and pinch or scroll to zoom. Click the overview strip for a long jump. **A** opens the section atlas, **←** and **→** move between sections, and **F** fits the current section. The link button copies the location, zoom and display mode.
@@ -38,6 +40,6 @@ Related work includes [WSM v3 window comparisons](https://daviddemeij.github.io/
 
 ## Attribution
 
-Derived from Giorgio Angelotti et al., [Vesuvius Challenge – CT Scans of Herculaneum Papyri](https://scrollprize.org/data), Vesuvius Challenge and EduceLab. The CT-derived imagery is shared under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Changes include surface estimation, virtual unrolling, resampling, ink prediction, contrast adjustment and tiling. WSM v3 comes from the Vesuvius Challenge team. The ink model is by DomRusso2.
+Derived from Giorgio Angelotti et al., [Vesuvius Challenge – CT Scans of Herculaneum Papyri](https://scrollprize.org/data), Vesuvius Challenge and EduceLab. The CT-derived data and imagery are shared under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Changes include surface estimation, virtual unrolling, resampling, ink prediction, contrast adjustment and tiling. WSM v3 comes from the Vesuvius Challenge team. The ink model is by DomRusso2.
 
 The viewer is static. Serve this directory over HTTP to run it locally.
