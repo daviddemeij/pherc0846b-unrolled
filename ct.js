@@ -117,7 +117,12 @@ function draw() {
   frame = 0;
   if (!view) return;
   clampView();
-  const {x,y,z} = view, s = z*dpr, n = info.tile, max = info.levels.length-1;
+  // The stored tiles and traces run opposite to the two published pages in X.
+  // Keep the images in their common frame and mirror the complete layer stack.
+  const x=info.width-view.x;
+  ctx.save();
+  ctx.setTransform(-1,0,0,1,surface.width,0);
+  const {y,z} = view, s = z*dpr, n = info.tile, max = info.levels.length-1;
   let l = clamp(Math.round(Math.log2(1/s)),0,max);
   while (l < max && surface.width*surface.height / (n * n * (s * 2**l)**2) > 48) l++;
   const span = n * 2**l, left = width/(2*z), top = height/(2*z);
@@ -152,6 +157,8 @@ function draw() {
       break;
     }
   }
+  traces.draw(ctx,{x,y,z},s);
+  ctx.restore();
   desired = wants;
   jobs = [...wants.values()].sort((a,b)=>a.dist-b.dist);
   for (const [k,v] of pending) if (!desired.has(k)) v.abort();
@@ -160,7 +167,7 @@ function draw() {
     if (!desired.has(k)) cache.delete(k);
   }
   pump();
-  const p = panelAt(x);
+  const p = panelAt(view.x);
   $('current').textContent = 'Section ' + sign(p.k);
   $('winding').value = p.k;
   $('prev').disabled = p===info.panels[0];
@@ -173,18 +180,18 @@ function draw() {
     $('loading').textContent = p.n ? 'No surface in this area · F to fit' : 'No supported surface on this section';
   }
   surface.setAttribute('aria-busy',String(complete<visible));
-  const x0=Math.max(0,x-left),y0=Math.max(0,y-top);
+  const x0=Math.max(0,view.x-left),y0=Math.max(0,y-top);
   Object.assign($('lens').style,{
     left:100*x0/info.width+'%',top:100*y0/info.height+'%',
-    width:100*(Math.min(x+left,info.width)-x0)/info.width+'%',
+    width:100*(Math.min(view.x+left,info.width)-x0)/info.width+'%',
     height:100*(Math.min(y+top,info.height)-y0)/info.height+'%'
   });
   const val=active || [width/2,height/2];
-  const px=x+(val[0]-width/2)/z,py=y+(val[1]-height/2)/z;
-  const cur=panelAt(px);
+  const px=x-(val[0]-width/2)/z,py=y+(val[1]-height/2)/z;
+  const cur=panelAt(info.width-px);
   const tile=cache.get(KEY(0,Math.floor(px/n),Math.floor(py/n)));
   let label = px>=0 && px<info.width && py>=0 && py<info.height ?
-    'Section '+sign(cur.k)+'   ·   x '+Math.floor(px)+'   ·   y '+Math.floor(py) : '';
+    'Section '+sign(cur.k)+'   ·   x '+(info.width-1-Math.floor(px))+'   ·   y '+Math.floor(py) : '';
   if (tile && label) {
     const i=Math.floor(py%n)*tile.w+Math.floor(px%n);
     const recovered=tile.buf[i+tile.w*tile.h];
@@ -209,8 +216,8 @@ function go(k,focus=false,fit=false) {
 }
 
 function page(num) {
-  const [x,y]=info.pages[num-1];
-  view={x,y,z:Math.max(height/690,width/900)};
+  const [x,y]=[[49924,1261],[59175,1255]][num-1];
+  view={x:info.width-x,y,z:Math.max(height/550,width/820)};
   requestDraw();
 }
 
@@ -242,7 +249,8 @@ function controls() {
   }
   $('atlas').onclick=gallery;
   $('share').onclick=async()=>{
-    const hash=new URLSearchParams({vmap:'4',u:Math.round(view.x),v:Math.round(view.y),s:view.z.toPrecision(5)});
+    const hash=new URLSearchParams({vmap:'5',u:Math.round(view.x),v:Math.round(view.y),s:view.z.toPrecision(5)});
+    if(traces.enabled) hash.set('traces','1');
     const url=new URL(location.href);
     url.hash=hash.toString();
     history.replaceState(null,'',url);
@@ -252,7 +260,7 @@ function controls() {
   window.addEventListener('keydown',e=>{
     if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey || /SELECT|INPUT/.test(e.target.tagName)) return;
     const key=e.key.toLowerCase();
-    const button={arrowleft:'prev',arrowright:'next',f:'fit',a:'atlas','+':'plus','=':'plus','-':'minus'}[key];
+    const button={t:'traces',arrowleft:'prev',arrowright:'next',f:'fit',a:'atlas','+':'plus','=':'plus','-':'minus'}[key];
     if (button) { e.preventDefault(); $(button).click(); }
   });
   function coords(e) {
@@ -322,6 +330,7 @@ async function makeMap() {
   const l=5;
   const temp=canvas(Math.ceil(info.width/2**l), Math.ceil(info.height/2**l));
   const g=temp.getContext('2d');
+  g.setTransform(-1,0,0,1,info.width/(2**l),0);
   const ids=info.levels[l].tiles.slice();
   async function load() {
     while (ids.length) {
@@ -379,19 +388,23 @@ function resize() {
 }
 function restore() {
   const args=new URLSearchParams(location.hash.slice(1));
+  traces.set(args.get('traces')==='1');
   const [x,y,z]=['u','v','s'].map(k=>Number(args.get(k)));
   // Old winding IDs and pixel coordinates do not carry over to this surface.
-  const current = args.get('vmap') === '4';
-  if (current && args.has('u') && args.has('v') && [x,y,z].every(Number.isFinite) && z>0) view={x,y,z};
+  const old=args.get('vmap')==='4';
+  const current=old || args.get('vmap')==='5';
+  if (current && args.has('u') && args.has('v') && [x,y,z].every(Number.isFinite) && z>0) view={x:old?info.width-x:x,y,z};
   else if (current && args.has('k') && panelByK(Number(args.get('k')))) go(Number(args.get('k')),false,true);
   else if (args.has('page')) page(args.get('page')==='2'?2:1);
   // The starting viewport is chosen from measured surface support.
-  else view={x:52372,y:1268,z:Math.max(width/1180,height/860)};
+  else page(1);
 }
 async function start() {
   const response=await fetch('ct.json?v=608db17856');
   if (!response.ok) throw Error('Missing sheet index');
   info=await response.json();
+  info.panels=info.panels.reverse().map((p,i)=>({...p,k:i+1,x:info.width-p.x-p.w,
+    focus:[info.width-p.focus[0],p.focus[1]]}));
   masks=info.levels.map(l=>new Set(l.tiles));
   for (const p of info.panels) {
     const item=document.createElement('option');
@@ -405,6 +418,7 @@ async function start() {
   resize();
   restore();
   controls();
+  traces.load();
   window.addEventListener('resize',resize);
   window.addEventListener('hashchange',restore);
   setTimeout(()=>makeMap().catch(()=>{
