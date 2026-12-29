@@ -4,7 +4,11 @@
 
 This experimental virtual unrolling follows the surface of a carbonised papyrus from Herculaneum. It combines four offset WSM v3 grids across the full masked volume. Local adjustments to the flat map reduce stretch.
 
-Drag to pan and pinch or scroll to zoom. Click the overview strip for a long jump. **A** opens the section atlas, **←** and **→** move between sections, and **F** fits the current section. The link button copies the location, zoom and visible layers.
+Drag to pan and pinch or scroll to zoom. Click the overview strip for a long jump. **A** opens the section atlas, **←** and **→** move between sections, and **F** fits the current section. The link button copies the location, zoom and display mode.
+
+**Ink detection** (<kbd>I</kbd>) and **Letter traces** (<kbd>T</kbd>) toggle independently. Start with both off to see CT alone. The shortcut keys **1**, **2** and **3** select CT, the Reader V5 overlay and the linear prediction respectively.
+
+The overlay darkens the CT with a linear ramp between probability bytes 74 and 157 at 90% maximum opacity. The **Probability** setting bypasses the ramp, with 0% black and 100% white. Predictions can contain false positives.
 
 ## Letter traces
 
@@ -24,13 +28,16 @@ Dark gaps include damage, missing CT and regions where the surface could not be 
 
 - **Scan** — PHerc0846B, volume 20250804142305, masked L0, 9.362 µm voxels, global ZYX.
 - **Surface** — [WSM v3](https://github.com/ScrollPrize/villa), EMA checkpoint SHA-256 `f4a8747c12cf499ead3cb25ece58ee812b20f88eb102768046b8b601c720e0d9`. We combined predictions from four shifted grids, flattened the surface and adjusted local spacing using geometry alone.
-- **Display** — The 101,329 × 1,804 map has a nominal pitch of 74.896 µm per pixel. CT intensity averages five samples along the surface normal at −2.8, −1.4, 0, 1.4 and 2.8 scan voxels. The display keeps increasing U to the right and places high scan Z at the top. The viewer reverses tile X to match both published pages. The grayscale window runs from 28 to 166.
-- **Tiles** — Lossless WebP stores the core and recovered intensities in separate stacked grayscale planes. Zero indicates absent support. Reduced levels include coverage for each plane. The index lists nonempty tiles by column × 10 + row.
+- **CT display** — The 101,329 × 1,804 map has a nominal pitch of 74.896 µm per pixel. CT intensity averages five samples along the surface normal at −2.8, −1.4, 0, 1.4 and 2.8 scan voxels. The display keeps increasing U to the right and places high scan Z at the top. The viewer reverses tile X to match both published pages. The grayscale window runs from 28 to 166.
+- **Close-up CT** — Zooming in streams 28.086 µm pixels, computed from 3 × 3 scan samples in the central plane on the same corrected surface. We keep pixels with at least five supported samples and compensate for the missing samples after integer averaging. The 270,211 × 4,811 image includes one voxel of padding along two edges. The viewer accounts for this offset. The close-up index lists tiles by column × 16 + row. The CT overview averages five depths, so the two scales can differ slightly in contrast.
+- **CT tiles** — Lossless WebP stores the core and recovered intensities in separate stacked grayscale planes. Zero indicates absent support. Reduced levels include coverage for each plane. The index lists nonempty tiles by column × 10 + row.
+- **Reader V5** — [DomRusso2/reader-v5](https://github.com/DomRusso2/reader-v5/tree/6b9b3d21120c688786dc6e27746963b84d508aae), checkpoint SHA-256 `f0b95b10be83ffdfc92005646b268266768b5b466205a4969b3ea9554d8ef826`. One face and orientation, both volumetric passes and the planar branch. Each of 91,592 windows samples 21 layers along the surface normal, from +7.5 through −7.5 scan voxels in 0.75-voxel steps. Input windows are 384 × 384 with a 288-pixel stride. Overlapping predictions are blended on supported pixels. The run used FP16 autocast on the first three bands and explicit FP16 on the remaining bands. The T4 and RTX 4090 workers each recomputed the previous band at their boundary to preserve the overlap. Geometry was frozen before ink prediction.
+- **Prediction tiles** — We average the linear response over supported 2 × 2 scan samples before 8-bit quantization. The map has 405,316 × 7,216 pixels at a nominal 18.724 µm pitch. Four prediction pixels span each overview CT pixel along each axis. Reader tiles store the mean and coverage in two stacked planes. Each tile key is column × 16 + row.
 
 Related work includes [WSM v3 window comparisons](https://daviddemeij.github.io/pherc0846b-unrolled/wsm-v3/) and [trace review](https://daviddemeij.github.io/pherc0846b-unrolled/wsm-v3/trace/).
 
 ## Attribution
 
-Derived from Giorgio Angelotti et al., [Vesuvius Challenge – CT Scans of Herculaneum Papyri](https://scrollprize.org/data), Vesuvius Challenge and EduceLab. The CT-derived imagery is shared under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Changes include surface estimation, virtual unrolling, resampling, contrast adjustment and tiling. WSM v3 comes from the Vesuvius Challenge team.
+Derived from Giorgio Angelotti et al., [Vesuvius Challenge – CT Scans of Herculaneum Papyri](https://scrollprize.org/data), Vesuvius Challenge and EduceLab. The CT-derived imagery is shared under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Changes include surface estimation, virtual unrolling, resampling, ink prediction, contrast adjustment and tiling. WSM v3 comes from the Vesuvius Challenge team. The ink model is by DomRusso2.
 
 The viewer is static. Serve this directory over HTTP to run it locally.

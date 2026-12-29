@@ -4,19 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>PHerc. 0846B · Four-grid CT</title>
-  <meta name="description" content="Explore the experimental four-grid CT reconstruction of PHerc. 0846B. Zoom in on the papyrus surface and inspect tentative joins.">
+  <meta name="description" content="Explore the reconstructed papyrus surface of PHerc. 0846B with Reader V5 and previously published hand traces.">
   <meta property="og:image" content="https://daviddemeij.github.io/pherc0846b-unrolled/ct-cover.jpg?v=traces-1">
   <meta property="og:title" content="PHerc. 0846B · Four-grid CT">
   <meta name="theme-color" content="#161816">
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="style.css?v=608db17856">
+  <link rel="stylesheet" href="style.css?v=reader-2">
   <script defer src="traces.js?v=ceeb3281"></script>
-  <script defer src="ct.js?v=traces-1"></script>
+  <script defer src="ct.js?v=reader-2"></script>
 </head>
 <body>
 <header>
   <div class="brand"><img src="mark.svg" width="38" height="38" alt=""><div><h1>PHerc. 0846B</h1><p>Four-grid CT · WSM v3</p></div></div>
   <div class="modes" role="group" aria-label="Visible layers">
+    <button id="ink" aria-pressed="false" title="Toggle Reader V5 ink detection (I)"><svg viewBox="0 0 24 24"><path d="M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0c0-5-5-9-7-13zm-3 13q0 3 3 3"/></svg>Ink detection</button>
     <button id="traces" aria-pressed="false" disabled title="Toggle published hand traces (T)"><svg viewBox="0 0 24 24"><path d="m3 17 12-12 4 4L7 21H3zM15 5l2-2q1-1 2 0l2 2q1 1 0 2l-2 2M4 17l3 3"/></svg>Letter traces</button>
   </div>
   <nav>
@@ -33,10 +34,15 @@
     <button id="next" title="Next section" aria-label="Next section"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
     <i></i><button id="p1">Page 1</button><button id="p2">Page 2</button>
   </div>
+  <div class="float" id="legend" hidden>
+    <select id="display" aria-label="Ink display"><option value="overlay">Ink over CT</option><option value="reader">Probability</option></select>
+    <span id="linear" hidden>0% <i></i> 100%</span>
+  </div>
   <div id="loading" role="status">Loading full scroll…</div>
   <div id="notice" role="status"></div>
   <div id="position"></div>
   <div class="float" id="zoom">
+    <span id="detail" hidden title="High-resolution surface CT">28.1 µm</span>
     <button id="minus" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
     <button id="ratio" title="View at pixel scale">100%</button>
     <button id="plus" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
@@ -52,11 +58,12 @@
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>
   <small>VIRTUAL UNROLLING</small><h2>PHerc. 0846B</h2>
   <p>This experimental surface covers the full masked scan. We combined four offset runs of WSM v3, fitted a flattened sheet and corrected local stretch. The 50 numbered sections divide the map into equal widths for navigation.</p>
-  <p><strong>CT scan</strong> includes tentative surface samples in overlapping areas. A continuous-looking patch can still jump between layers.</p>
+  <p><strong>Ink detection</strong> overlays Reader V5 on the CT. Press <kbd>I</kbd> to toggle it. Choose <strong>Probability</strong> for a linear view, with 0% black and 100% white. Predictions can contain false positives. Surface geometry was fixed before inference.</p>
+  <p>Zoom in to stream the central CT plane at 28.1 µm per pixel. The overview averages five depths, so contrast can change slightly. CT includes tentative matches in overlapping areas. A continuous-looking patch can still jump between layers.</p>
   <p><strong>Letter traces</strong> shows previously published hand traces in amber. Press <kbd>T</kbd> to toggle them. Use Page 1 or Page 2 to find them. We projected the original 3D strokes onto this surface and omitted uncertain matches. Gaps in the lines can result from this transfer.</p>
   <p>Dark gaps include missing CT, unresolved overlaps and damaged areas. Page shortcuts are approximate.</p>
-  <p>Drag to pan. Pinch or scroll to zoom. Use <kbd>←</kbd> <kbd>→</kbd> to step, <kbd>F</kbd> to fit a section and <kbd>A</kbd> for the atlas.</p>
-  <p class="credits">CT scan 20250804142305 · 9.362 µm per voxel. Surface samples displayed at a nominal 74.9 µm per pixel. Derived from Giorgio Angelotti et al., <a href="https://scrollprize.org/data">Vesuvius Challenge and EduceLab CT scans</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. <a href="https://github.com/daviddemeij/pherc0846b-unrolled">Methods and credits</a></p>
+  <p>Drag to pan. Pinch or scroll to zoom. Use <kbd>←</kbd> <kbd>→</kbd> to step, <kbd>F</kbd> to fit a section, <kbd>A</kbd> for the atlas and <kbd>1</kbd> – <kbd>3</kbd> for layers.</p>
+  <p class="credits">CT scan 20250804142305 · 9.362 µm per voxel. Nominal pitch of 74.9 µm for the CT overview and 18.7 µm for <a href="https://github.com/DomRusso2/reader-v5">Reader V5 by DomRusso2</a>. Derived from Giorgio Angelotti et al., <a href="https://scrollprize.org/data">Vesuvius Challenge and EduceLab CT scans</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. <a href="https://github.com/daviddemeij/pherc0846b-unrolled">Methods and credits</a></p>
 </dialog>
 <dialog id="gallery">
   <form method="dialog"><button class="close" aria-label="Close">×</button></form>

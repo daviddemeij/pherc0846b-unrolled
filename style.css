@@ -32,8 +32,7 @@ canvas{display:block;touch-action:none;user-select:none}
 .picker{padding:0 6px;min-width:108px;position:relative}
 .picker svg{width:14px;color:var(--dim)}
 #winding{width:100%;height:100%;position:absolute;inset:0;opacity:0}
-#legend b{width:12px;height:12px;border-radius:3px;background:#eca24a}
-#legend{pointer-events:none;top:18px;right:22px;gap:10px;height:44px;padding:0 15px;font-size:13px}
+#legend{top:18px;right:22px;gap:10px;height:44px;padding:0 15px;font-size:13px}
 output,#ratio{font:12px var(--mono);min-width:30px}
 #zoom{bottom:18px;right:22px}
 #zoom svg,#jump button svg{height:17px;width:17px}
@@ -130,3 +129,14 @@ kbd{font:12px var(--mono);background:#ffffff0d;padding:2px 4px;border-radius:3px
 }
 #position{color:#ecece4}
 @media(max-height:520px){.modes button{min-width:auto;padding:0 6px}}
+
+#display{background:transparent;color:var(--fg);border:0;max-width:145px}
+#linear:not([hidden]){display:flex;align-items:center;gap:8px}
+#linear i{width:80px;height:10px;border-radius:3px;background:linear-gradient(to right,#000,#fff);border:1px solid #ffffff30}
+@media(max-height:520px) and (max-width:660px){nav button:first-child{padding:0 5px}nav button svg{display:none}nav button:not(:first-child) svg{display:block}.modes{order:3;flex:1 0 100%}header{flex-wrap:wrap;gap:4px}}
+#legend{pointer-events:auto}
+#display option{background:#191b19}
+@media(max-width:670px){#legend{gap:5px;padding:0 9px}#linear i{width:44px}}
+@media(max-width:480px){#legend{bottom:64px}}
+#detail{color:var(--active);font:11px var(--mono);padding:0 10px;border-right:1px solid #ffffff30;white-space:nowrap}
+@media(max-width:540px){#detail{font-size:10px;padding:0 5px}}
